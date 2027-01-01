@@ -16,6 +16,13 @@ export interface RenderProps<Data, Resources> {
   height: number
 }
 
+export interface PreviewProps<Data, Resources> extends RenderProps<Data, Resources> {
+  x: number
+  y: number
+  viewportWidth: number
+  viewportHeight: number
+}
+
 export interface Template<Data, Resources> {
   id: string
   version: number
@@ -24,6 +31,7 @@ export interface Template<Data, Resources> {
   defaults: () => Data
   Form: (props: FormProps<Data>) => Node
   Render: (props: RenderProps<Data, Resources>) => Node
+  Preview?: (props: PreviewProps<Data, Resources>) => Node
   prepare: (value: Data) => Promise<Resources>
   paint: (canvas: HTMLCanvasElement, value: Data, resources: Resources) => void
 }
@@ -177,10 +185,12 @@ export function templateEditor<Data, Resources>(
         <Column width={previewWidth} height={previewHeight} position="relative" flexShrink={0}
           borderRadius={14} overflow="hidden" backgroundColor={editorPalette.surface}
           borderWidth={1} borderColor={editorPalette.border}>
-          {ready.value && (
-            <View position="absolute" top={card.y} left={card.x} width={card.width} height={card.height}>
-              <template.Render {...ready.value} width={card.width} height={card.height} />
-            </View>
+          {ready.value && (template.Preview
+            ? <template.Preview {...ready.value} {...card}
+                viewportWidth={previewWidth} viewportHeight={previewHeight} />
+            : <View position="absolute" top={card.y} left={card.x} width={card.width} height={card.height}>
+                <template.Render {...ready.value} width={card.width} height={card.height} />
+              </View>
           )}
           <Text position="absolute" top={15} left={18} color={editorPalette.text} fontSize={13} fontWeight={650}>预览</Text>
           {status.value && <Text position="absolute" bottom={14} left={18} color={editorPalette.muted}

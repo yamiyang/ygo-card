@@ -26,7 +26,7 @@ npm test
 
 `prepare` 加载绘制依赖的资源。预览和导出都调用模板的 `paint`。游戏王先在原始分辨率绘制预览，Kinyo 再缩放到界面尺寸。导出直接按目标尺寸重新绘制，默认生成 1626 × 2370 的 PNG。
 
-`@kinyo/yugioh` 导出 `YugiohForm`、`YugiohCard` 和 `createYugiohTemplate`。使用方可传入素材目录或按路径解析素材。示例站点使用原仓库 `source/mold/` 中现有的字体、卡框和图标。卡图由用户上传。
+`@kinyo/yugioh` 导出 `YugiohForm`、`YugiohCard` 和 `createYugiohTemplate`。使用方可传入素材目录或按路径解析素材。示例站点使用原仓库 `source/mold/` 中现有的字体、卡框和图标。卡图由用户上传。鼠标悬停在游戏王卡面上时，站点按需加载 Kinyo Three 来绘制透视倾斜，并用独立遮罩照亮烫金卡名和防伪标志。鼠标移开后恢复平面预览。启用减少动态效果或无法使用 WebGL 2 时，显示静态卡面。PNG 导出始终使用平面画笔。
 
 ```ts
 import { exportTemplate } from '@kinyo/template'
@@ -51,4 +51,4 @@ const png = await exportTemplate(yugioh, data)
 
 ## 像素回归
 
-测试使用旧提交 `56313b1` 的画笔，在同一 Chromium 进程用同一份字体与图片生成旧版和新版。覆盖 12 组卡型、语言和长文本用例，在 1 倍和 2 倍尺寸比较 RGBA。浏览器交互测试覆盖卡名实时更新、链接字段联动、上传卡图、PNG 下载和模板切换。
+测试使用旧提交 `56313b1` 的画笔，在同一 Chromium 进程用同一份字体与图片生成旧版和新版。覆盖 12 组卡型、语言和长文本用例，在 1 倍和 2 倍尺寸比较 RGBA。浏览器交互测试覆盖卡名实时更新、链接字段联动、上传卡图、PNG 下载、模板切换，以及悬停反光和离开后的画面恢复。

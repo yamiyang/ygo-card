@@ -9,7 +9,11 @@ export interface YugiohAssets {
 
 interface LegacyConfig {
   fonts: Record<string, { name: string; type: string }>
-  style: { fontMap: Record<string, string> }
+  style: {
+    fontMap: Record<string, string>
+    name: { font: string; fontSize: number; position: [number, number]; maxWidth: number }
+    holo: { position: [number, number]; size: [number, number] }
+  }
 }
 
 export interface PreparedYugioh {
@@ -115,4 +119,32 @@ export function paintYugioh(canvas: HTMLCanvasElement, value: YugiohData, prepar
     outlineColor: value.outlineColor, outlineWidth: value.outlineWidth,
     flash: value.foilOpacity, flashImg: prepared.files.foil,
   })
+}
+
+export const goldNameColor = '#fbd705'
+
+export function hasGoldName(value: YugiohData) {
+  const color = value.nameColor.trim().toLowerCase()
+  return color === goldNameColor || color === 'gold' || color === '#ffd700'
+}
+
+/** Masks for interactive lighting in the same coordinate space as the flat card. */
+export function paintReflectionMasks(
+  gold: CanvasRenderingContext2D, holo: CanvasRenderingContext2D,
+  value: YugiohData, prepared: PreparedYugioh,
+) {
+  gold.clearRect(0, 0, yugiohSize.width, yugiohSize.height)
+  holo.clearRect(0, 0, yugiohSize.width, yugiohSize.height)
+  const style = prepared.config.style
+  if (hasGoldName(value)) {
+    const name = style.name
+    const family = style.fontMap[name.font] || name.font
+    gold.fillStyle = '#ffffff'
+    gold.textBaseline = 'middle'
+    gold.font = `${name.fontSize}px ${family}`
+    gold.fillText(value.name, ...name.position, name.maxWidth)
+  }
+  if (value.hologram && prepared.files.holo) {
+    holo.drawImage(prepared.files.holo, ...style.holo.position, ...style.holo.size)
+  }
 }

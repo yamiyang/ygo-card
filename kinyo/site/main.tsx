@@ -6,11 +6,14 @@ const templates = {
   yugioh: {
     label: '游戏王',
     async load() {
-      const [{ createYugiohTemplate }, { resolveYugiohAsset }] = await Promise.all([
-        import('@kinyo/yugioh'), import('./assets'),
+      const [{ createYugiohTemplate, goldNameColor }, { resolveYugiohAsset }, { yugiohPreview }] = await Promise.all([
+        import('@kinyo/yugioh'), import('./assets'), import('./yugioh-preview'),
       ])
       const template = createYugiohTemplate({ resolve: resolveYugiohAsset })
-      return templateEditor(template, { value: template.defaults() })
+      return templateEditor(
+        { ...template, Preview: yugiohPreview(template.paint) },
+        { value: { ...template.defaults(), hologram: true, nameColor: goldNameColor } },
+      )
     },
   },
   greeting: {

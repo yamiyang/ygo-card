@@ -1,6 +1,10 @@
 export interface LegacyConfig {
   fonts: Record<string, { name: string; type: string }>
-  style: { fontMap: Record<string, string> }
+  style: {
+    fontMap: Record<string, string>
+    name: { font: string; fontSize: number; position: [number, number]; maxWidth: number }
+    holo: { position: [number, number]; size: [number, number] }
+  }
 }
 
 export const configs: Record<'cn' | 'cnSimplify' | 'jp' | 'jpNotation' | 'en', LegacyConfig>

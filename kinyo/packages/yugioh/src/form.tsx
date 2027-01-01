@@ -6,6 +6,7 @@ import {
   attributes, canPendulum, frames, isMonster, monsterTraits, selectFrame, spellTypes, trapTypes,
   type Attribute, type Frame, type Language, type YugiohData,
 } from './data'
+import { goldNameColor, hasGoldName } from './render'
 
 const frameLabels: Record<Frame, string> = {
   normal: '通常怪兽', effect: '效果怪兽', ritual: '仪式怪兽', fusion: '融合怪兽',
@@ -151,6 +152,8 @@ export const YugiohForm = component<FormProps<YugiohData>>(() => {
           semantics={{ name: '子类型' }} onChange={next => update('subtype', next)} />)}
         {text('效果文字', 'description', true)}
         {text('卡名颜色', 'nameColor')}
+        <Checkbox label="烫金卡名" checked={hasGoldName(value)}
+          onChange={next => update('nameColor', next ? goldNameColor : '')} />
         {text('卡名描边颜色', 'outlineColor')}
         {value.outlineColor && label('描边宽度', <InputNumber theme={editorTheme} height={36} value={value.outlineWidth}
           min={0} max={12} step={0.1} onChange={n => update('outlineWidth', n)} />)}

@@ -2,7 +2,9 @@
   "name": "kinyo-template-workspace",
   "private": true,
   "type": "module",
-  "workspaces": ["packages/*"],
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "node build.mjs && vite build",
@@ -11,11 +13,13 @@
   },
   "dependencies": {
     "@kinyo/template": "*",
+    "@kinyo/ui": "2.0.0-dev.12",
     "@kinyo/yugioh": "*",
-    "@kinyo/ui": "2.0.0-dev.12"
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@playwright/test": "1.60.0",
+    "@types/three": "0.188.0",
     "esbuild": "0.28.2",
     "typescript": "5.9.3",
     "vite": "^7.3.0"

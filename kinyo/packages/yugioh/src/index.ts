@@ -4,7 +4,7 @@ import { paintYugioh, resourceLoader, yugiohSize, type PreparedYugioh, type Yugi
 import { YugiohForm } from './form'
 
 export { defaultYugiohData, fromLegacy, type YugiohData, type LegacyOptions, type Frame, type Language } from './data'
-export { assetDirectory, type YugiohAssets, type PreparedYugioh } from './render'
+export { assetDirectory, goldNameColor, paintReflectionMasks, yugiohSize, type YugiohAssets, type PreparedYugioh } from './render'
 export { YugiohForm } from './form'
 
 export const YugiohCard = rasterView<YugiohData, PreparedYugioh>(yugiohSize, paintYugioh)
