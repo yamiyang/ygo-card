@@ -27,39 +27,22 @@ Node reads the bundled files directly. No static server is needed for Node rende
 
 ## Define one card
 
-The browser and Node examples below use the same `card` object. They also accept [original `ygo-card` inputs with `type` through `type4`](#original-card-type-fields).
+Use the original Ghost Ogre & Snow Rabbit example in either renderer.
 
 ```js
-const card = {
-  name: 'Star Messenger',
-  description: 'A traveler who carries messages between the stars.',
-  artwork: '',
-  language: 'en',
-  frame: 'effect',
-  subtype: 'tc',
+const data = {
+  name: 'Ghost Ogre & Snow Rabbit',
+  _id: '59438930',
+  type: 'monster',
+  type2: 'effect',
+  type3: 'tuner',
   attribute: 'light',
-  race: 'spellcaster',
-  trait: '',
-  extraTrait: '',
-  level: 4,
-  attack: '1600',
-  defense: '1200',
-  pendulum: false,
-  pendulumScale: 0,
-  pendulumEffect: '',
-  arrows: [false, false, false, false, false, false, false, false],
-  setCode: 'KNYO-EN001',
-  password: '00000001',
-  copyright: '',
-  showSetCode: true,
-  showPassword: true,
-  hologram: true,
-  nameColor: '#fbd705',
-  outlineColor: '',
-  outlineWidth: 0,
-  foilImage: '',
-  foilOpacity: 0,
-}
+  level: 3,
+  race: 'Psychic',
+  desc: 'When a monster on the field activates its effect, or when a Spell/Trap that is already face-up on the field activates its effect (Quick Effect): You can send this card from your hand or field to the GY; destroy that card on the field. You can only use this effect of "Ghost Ogre & Snow Rabbit" once per turn',
+  attack: 0,
+  defend: 1800,
+};
 ```
 
 ## Browser
@@ -70,20 +53,20 @@ Add a canvas to your page, for example `<canvas id="card"></canvas>`. In the Jav
 import { render } from '@kinyo/yugioh'
 
 const canvas = document.querySelector('#card')
-render(canvas, card)
+render(canvas, data)
 ```
 
-If the asset directory is served at a custom URL, call `render(canvas, card, { assets: '/static/card-assets' })`. The returned promise resolves when the card has been drawn.
+If the asset directory is served at a custom URL, call `render(canvas, data, { assets: '/static/card-assets' })`. The returned promise resolves when the card has been drawn.
 
 ## Node.js
 
-In your Node application, pass the same `card` data to the Node entry point:
+In your Node application, pass the same `data` to the Node entry point:
 
 ```js
 import { writeFile } from 'node:fs/promises'
 import { render } from '@kinyo/yugioh/node'
 
-render(card).then(png => writeFile('card.png', png))
+render(data).then(png => writeFile('card.png', png))
 ```
 
 `render()` returns a PNG `Buffer` at 1626 × 2370 by default. Frames and fonts are bundled. To add artwork from disk, pass `{ artworkPath: './artwork.png' }` as the second argument.
