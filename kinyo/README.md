@@ -80,7 +80,7 @@ try {
 }
 ```
 
-批量渲染可复用同一个 `renderer`。单张卡也可以用 `renderYugioh(data, { assetRoot, scale })`。原有 `ygo-card` 和 `ygo-card-node` 入口继续提供向后兼容，采用新版组件 API 时使用 `@kinyo/yugioh`。
+批量渲染可复用同一个 `renderer`。单张卡也可以用 `render(data, { assetRoot, scale })`。原有 `ygo-card` 和 `ygo-card-node` 入口继续提供向后兼容，采用新版组件 API 时使用 `@kinyo/yugioh`。
 
 ## 像素回归
 

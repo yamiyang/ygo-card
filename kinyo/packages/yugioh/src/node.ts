@@ -99,7 +99,7 @@ export async function createYugiohRenderer(options: YugiohRendererOptions) {
   }
 }
 
-export async function renderYugioh(
+export async function render(
   value: YugiohData, options: YugiohRendererOptions & YugiohRenderOptions,
 ) {
   const renderer = await createYugiohRenderer(options)
