@@ -1,6 +1,6 @@
 import { Button, Column, Row, ScrollView, Text, View, component } from '@kinyo/ui'
 import type { Node } from '@kinyo/ui'
-import { editorPalette, editorTheme, PreviewBackdrop } from './appearance'
+import { editorPalette, editorTheme } from './appearance'
 
 export { editorPalette, editorTheme } from './appearance'
 
@@ -175,18 +175,17 @@ export function templateEditor<Data, Resources>(
       )
       const preview = (
         <Column width={previewWidth} height={previewHeight} position="relative" flexShrink={0}
-          borderRadius={14} overflow="hidden" backgroundColor={editorPalette.accent}>
-          <PreviewBackdrop position="absolute" left={0} top={0} width={previewWidth} height={previewHeight}
-            card={ready.value ? card : undefined} />
+          borderRadius={14} overflow="hidden" backgroundColor={editorPalette.surface}
+          borderWidth={1} borderColor={editorPalette.border}>
           {ready.value && (
             <View position="absolute" top={card.y} left={card.x} width={card.width} height={card.height}>
               <template.Render {...ready.value} width={card.width} height={card.height} />
             </View>
           )}
-          <Text position="absolute" top={15} left={18} color="#ffffff" fontSize={13} fontWeight={650}>预览</Text>
-          {status.value && <Text position="absolute" bottom={14} left={18} color="#ffffff"
+          <Text position="absolute" top={15} left={18} color={editorPalette.text} fontSize={13} fontWeight={650}>预览</Text>
+          {status.value && <Text position="absolute" bottom={14} left={18} color={editorPalette.muted}
             fontSize={13}>{status.value}</Text>}
-          <Text position="absolute" bottom={14} right={18} color="#eff2ff" fontSize={12}
+          <Text position="absolute" bottom={14} right={18} color={editorPalette.muted} fontSize={12}
             fontFamily='Menlo, Consolas, monospace'>{template.size.width} × {template.size.height}</Text>
         </Column>
       )
