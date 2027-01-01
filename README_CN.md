@@ -4,11 +4,7 @@
 
 ## 安装
 
-使用 Node.js 22。SDK 直接使用 Node Canvas 绘制。
-
-```sh
-npm install @kinyo/yugioh
-```
+首版 npm 包尚未发布。当前请用 Node.js 22，按[英文安装说明](README.md#install)从源码构建并安装两个包。
 
 ## 准备素材
 

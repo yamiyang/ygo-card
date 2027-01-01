@@ -13,15 +13,19 @@ Render Yu-Gi-Oh! cards on a browser canvas or export a PNG from Node.js with Kin
 
 ## Install
 
-The Node renderer uses a native Canvas backend and supports Node.js 22.
+The first npm release is pending. The public registry does not yet serve `@kinyo/yugioh` or its peer `@kinyo/template`.
+
+To run the examples now, use Node.js 22 and install both packages from source. Run these commands in your project directory:
 
 ```sh
-npm install @kinyo/yugioh
+git clone https://github.com/yamiyang/ygo-card.git
+(cd ygo-card/kinyo && npm ci && npm run build:packages && npm pack --workspaces)
+npm install ./ygo-card/kinyo/kinyo-template-0.1.0.tgz ./ygo-card/kinyo/kinyo-yugioh-0.1.0.tgz
 ```
 
 ## Prepare the browser assets
 
-The installed package contains the card frames, fonts, and icons in `node_modules/@kinyo/yugioh/dist/assets/`. Serve that directory's contents as static files, preserving its subdirectories. The renderer looks under `./yugioh-assets/` relative to the page by default. If you serve the files at another URL, pass it as the `assets` option.
+The installed package contains the card frames, fonts, and icons in `node_modules/@kinyo/yugioh/dist/assets/`. Copy that directory's contents into your site's static files, preserving subdirectories like `frame/` and `font/`. For example, if your site serves `public/` at its root, copy them into `public/yugioh-assets/`. The renderer looks under `./yugioh-assets/` relative to the page by default. If you serve the files at another URL, pass it as the `assets` option.
 
 Node reads the bundled files directly. No static server is needed for Node rendering.
 
@@ -54,7 +58,7 @@ If you serve the card assets at a custom URL, pass `{ assets: '/static/card-asse
 
 ## Node.js
 
-Render the same card and write the PNG to disk:
+Run this JavaScript in a Node.js ES module to render the same card and write the PNG to disk:
 
 ```js
 import { writeFile } from 'node:fs/promises'
