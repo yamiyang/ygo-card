@@ -3,7 +3,8 @@ import { extname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas'
 import { resolveYugiohData, type YugiohInput } from './data.js'
-import { createResourceLoader, paintYugioh, yugiohSize } from './render.js'
+import { createResourceLoader, yugiohSize } from './render.js'
+import { paintYugioh } from './card.js'
 
 export { fromLegacy, type YugiohInput, type LegacyYugiohInput, type ModernYugiohInput, type YugiohData, type LegacyOptions } from './data.js'
 

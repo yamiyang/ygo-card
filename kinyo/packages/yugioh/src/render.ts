@@ -1,8 +1,7 @@
 import { cardAssetPaths } from './face.js'
-import { paintCard } from './painter.js'
 import { cardProfile } from './profiles.js'
 import { resolveFont } from './typography.js'
-import type { CardImages, CardProfile, RasterCanvas } from './painter-types.js'
+import type { CardImages, CardProfile } from './painter-types.js'
 import { attributes, isMonster, type YugiohData } from './data.js'
 
 export const yugiohSize = { width: 813, height: 1185 }
@@ -96,10 +95,6 @@ export function createResourceLoader<Image>(assets: YugiohAssets, platform: Reso
     if (foil) files.foil = foil
     return { config: { ...original, style: { ...original.style, fontMap } }, files }
   }
-}
-
-export function paintYugioh<Image>(canvas: RasterCanvas, value: YugiohData, prepared: PreparedYugioh<Image>) {
-  paintCard(canvas, value, prepared.config, prepared.files)
 }
 
 export const goldNameColor = '#fbd705'

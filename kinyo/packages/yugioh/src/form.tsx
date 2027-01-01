@@ -95,77 +95,119 @@ const ImageField = component<{ label: string; value: string; onChange: (next: st
   },
 )
 
+type Update = <Key extends keyof YugiohData>(key: Key, value: YugiohData[Key]) => void
+type FieldProps = { value: YugiohData; update: Update }
+
+type TextField = {
+  [Key in keyof YugiohData]: string extends YugiohData[Key] ? Key : never
+}[keyof YugiohData]
+
+const label = (name: string, child: ReturnType<typeof Input>) =>
+  <Column gap={5}><Text fontSize={13} color={editorPalette.muted}>{name}</Text>{child}</Column>
+
+function CardTextField({ label: name, value, update, field, multiline }: FieldProps & {
+  label: string
+  field: TextField
+  multiline?: boolean
+}) {
+  const Editor = multiline ? Textarea : Input
+  return label(name, <Editor theme={editorTheme} value={value[field]} height={multiline ? 84 : 36}
+    semantics={{ name }} onChange={next => update(field, next)} />)
+}
+
+function IdentityFields({ onFrameChange, ...fields }: FieldProps & { onFrameChange: (frame: Frame) => void }) {
+  const { value, update } = fields
+  return <>
+    <CardTextField {...fields} label="卡名" field="name" />
+    {label('语言', <Select theme={editorTheme} height={36} value={value.language} options={options(languageLabels)}
+      semantics={{ name: '语言' }} onChange={next => update('language', next as Language)} />)}
+    {label('卡框', <Select theme={editorTheme} height={36} value={value.frame} options={options(frameLabels)}
+      semantics={{ name: '卡框' }} onChange={next => onFrameChange(next as Frame)} />)}
+    <ImageField label="卡图" value={value.artwork} onChange={next => update('artwork', next)} />
+  </>
+}
+
+function MonsterFields(fields: FieldProps) {
+  const { value, update } = fields
+  return <>
+    {label('属性', <Select theme={editorTheme} height={36} value={value.attribute} options={options(attributeLabels, [...attributes])}
+      semantics={{ name: '属性' }} onChange={next => update('attribute', next as Attribute)} />)}
+    <CardTextField {...fields} label="种族" field="race" />
+    {value.frame !== 'link' && label('等级 / 阶级', <InputNumber theme={editorTheme} height={36}
+      value={value.level} min={0} max={13} onChange={n => update('level', n)}
+      semantics={{ name: '等级 / 阶级' }} />)}
+    <CardTextField {...fields} label="攻击力" field="attack" />
+    {value.frame === 'link'
+      ? <DirectionPicker arrows={value.arrows} onChange={next => update('arrows', next)} />
+      : <CardTextField {...fields} label="守备力" field="defense" />}
+    {canPendulum(value.frame) && <>
+      <Checkbox label="灵摆" checked={value.pendulum} onChange={next => update('pendulum', next)} />
+      {value.pendulum && <>
+        {label('灵摆刻度', <InputNumber theme={editorTheme} height={36} value={value.pendulumScale} min={0} max={13}
+          onChange={n => update('pendulumScale', n)} semantics={{ name: '灵摆刻度' }} />)}
+        <CardTextField {...fields} label="灵摆效果" field="pendulumEffect" multiline />
+      </>}
+    </>}
+    {!value.pendulum && label('追加类型', <Select theme={editorTheme} height={36} value={value.trait}
+      options={options(subtypeLabels, [...monsterTraits])} onChange={next => update('trait', next)} />)}
+    {label('第二追加类型', <Select theme={editorTheme} height={36} value={value.extraTrait}
+      options={options(subtypeLabels, [...monsterTraits])} onChange={next => update('extraTrait', next)} />)}
+  </>
+}
+
+function SpellTrapFields({ value, update }: FieldProps) {
+  return label('子类型', <Select theme={editorTheme} height={36} value={value.subtype}
+    options={options(subtypeLabels, [...(value.frame === 'spell' ? spellTypes : trapTypes)])}
+    semantics={{ name: '子类型' }} onChange={next => update('subtype', next)} />)
+}
+
+function FinishFields(fields: FieldProps) {
+  const { value, update } = fields
+  return <>
+    <CardTextField {...fields} label="卡名颜色" field="nameColor" />
+    <Checkbox label="烫金卡名" checked={hasGoldName(value)}
+      onChange={next => update('nameColor', next ? goldNameColor : '')} />
+    <CardTextField {...fields} label="卡名描边颜色" field="outlineColor" />
+    {value.outlineColor && label('描边宽度', <InputNumber theme={editorTheme} height={36} value={value.outlineWidth}
+      min={0} max={12} step={0.1} onChange={n => update('outlineWidth', n)} />)}
+    <ImageField label="闪面图片" value={value.foilImage} onChange={next => update('foilImage', next)} />
+    {value.foilImage && label('闪面透明度', <InputNumber theme={editorTheme} height={36} value={value.foilOpacity}
+      min={0} max={1} step={0.1} onChange={n => update('foilOpacity', n)} />)}
+  </>
+}
+
+function PrintingFields(fields: FieldProps) {
+  const { value, update } = fields
+  return <>
+    <Checkbox label="显示卡包编号" checked={value.showSetCode} onChange={next => update('showSetCode', next)} />
+    {value.showSetCode && <CardTextField {...fields} label="卡包编号" field="setCode" />}
+    <Checkbox label="显示卡密" checked={value.showPassword} onChange={next => update('showPassword', next)} />
+    {value.showPassword && <CardTextField {...fields} label="卡密" field="password" />}
+    <Checkbox label="显示防伪标志" checked={value.hologram} onChange={next => update('hologram', next)} />
+    <CardTextField {...fields} label="版权文字" field="copyright" />
+  </>
+}
+
 export const YugiohForm = component<FormProps<YugiohData>>(() => {
   let latest: YugiohData
   return ({ value, onChange }) => {
     latest = value
-    function update<K extends keyof YugiohData>(key: K, next: YugiohData[K]) {
+    const update: Update = (key, next) => {
       latest = { ...latest, [key]: next }
       onChange(latest)
     }
-    const label = (name: string, child: ReturnType<typeof Input>) =>
-      <Column gap={5}><Text fontSize={13} color={editorPalette.muted}>{name}</Text>{child}</Column>
-    const text = <K extends keyof YugiohData>(name: string, key: K & {
-      [P in keyof YugiohData]: YugiohData[P] extends string ? string extends YugiohData[P] ? P : never : never
-    }[K], multiline = false) => {
-      const Editor = multiline ? Textarea : Input
-      return label(name, <Editor theme={editorTheme} value={String(value[key])} height={multiline ? 84 : 36}
-        semantics={{ name }} onChange={next => update(key, next as YugiohData[K])} />)
+    function changeFrame(frame: Frame) {
+      latest = selectFrame(latest, frame)
+      onChange(latest)
     }
-
+    const fields = { value, update }
     return (
       <Column gap={13}>
-        {text('卡名', 'name')}
-        {label('语言', <Select theme={editorTheme} height={36} value={value.language} options={options(languageLabels)}
-          semantics={{ name: '语言' }} onChange={next => update('language', next as Language)} />)}
-        {label('卡框', <Select theme={editorTheme} height={36} value={value.frame} options={options(frameLabels)}
-          semantics={{ name: '卡框' }} onChange={next => {
-            latest = selectFrame(latest, next as Frame)
-            onChange(latest)
-          }} />)}
-        <ImageField label="卡图" value={value.artwork} onChange={next => update('artwork', next)} />
-        {isMonster(value.frame) ? <>
-          {label('属性', <Select theme={editorTheme} height={36} value={value.attribute} options={options(attributeLabels, [...attributes])}
-            semantics={{ name: '属性' }} onChange={next => update('attribute', next as Attribute)} />)}
-          {text('种族', 'race')}
-          {value.frame !== 'link' && label('等级 / 阶级', <InputNumber theme={editorTheme} height={36}
-            value={value.level} min={0} max={13} onChange={n => update('level', n)}
-            semantics={{ name: '等级 / 阶级' }} />)}
-          {text('攻击力', 'attack')}
-          {value.frame === 'link'
-            ? <DirectionPicker arrows={value.arrows} onChange={next => update('arrows', next)} />
-            : text('守备力', 'defense')}
-          {canPendulum(value.frame) && <>
-            <Checkbox label="灵摆" checked={value.pendulum} onChange={next => update('pendulum', next)} />
-            {value.pendulum && <>
-              {label('灵摆刻度', <InputNumber theme={editorTheme} height={36} value={value.pendulumScale} min={0} max={13}
-                onChange={n => update('pendulumScale', n)} semantics={{ name: '灵摆刻度' }} />)}
-              {text('灵摆效果', 'pendulumEffect', true)}
-            </>}
-          </>}
-          {!value.pendulum && label('追加类型', <Select theme={editorTheme} height={36} value={value.trait}
-            options={options(subtypeLabels, [...monsterTraits])} onChange={next => update('trait', next)} />)}
-          {label('第二追加类型', <Select theme={editorTheme} height={36} value={value.extraTrait}
-            options={options(subtypeLabels, [...monsterTraits])} onChange={next => update('extraTrait', next)} />)}
-        </> : label('子类型', <Select theme={editorTheme} height={36} value={value.subtype}
-          options={options(subtypeLabels, [...(value.frame === 'spell' ? spellTypes : trapTypes)])}
-          semantics={{ name: '子类型' }} onChange={next => update('subtype', next)} />)}
-        {text('效果文字', 'description', true)}
-        {text('卡名颜色', 'nameColor')}
-        <Checkbox label="烫金卡名" checked={hasGoldName(value)}
-          onChange={next => update('nameColor', next ? goldNameColor : '')} />
-        {text('卡名描边颜色', 'outlineColor')}
-        {value.outlineColor && label('描边宽度', <InputNumber theme={editorTheme} height={36} value={value.outlineWidth}
-          min={0} max={12} step={0.1} onChange={n => update('outlineWidth', n)} />)}
-        <ImageField label="闪面图片" value={value.foilImage} onChange={next => update('foilImage', next)} />
-        {value.foilImage && label('闪面透明度', <InputNumber theme={editorTheme} height={36} value={value.foilOpacity}
-          min={0} max={1} step={0.1} onChange={n => update('foilOpacity', n)} />)}
-        <Checkbox label="显示卡包编号" checked={value.showSetCode} onChange={next => update('showSetCode', next)} />
-        {value.showSetCode && text('卡包编号', 'setCode')}
-        <Checkbox label="显示卡密" checked={value.showPassword} onChange={next => update('showPassword', next)} />
-        {value.showPassword && text('卡密', 'password')}
-        <Checkbox label="显示防伪标志" checked={value.hologram} onChange={next => update('hologram', next)} />
-        {text('版权文字', 'copyright')}
+        <IdentityFields {...fields} onFrameChange={changeFrame} />
+        {isMonster(value.frame) ? <MonsterFields {...fields} /> : <SpellTrapFields {...fields} />}
+        <CardTextField {...fields} label="效果文字" field="description" multiline />
+        <FinishFields {...fields} />
+        <PrintingFields {...fields} />
       </Column>
     )
   }

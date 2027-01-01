@@ -22,7 +22,7 @@ npm run dev
 - `Form` 接收 `value` 和 `onChange`。它负责控件、条件显示和需要一起更新的字段。
 - `Render` 接收同一个 `value` 和已经加载好的 `resources`。它负责卡面预览。
 
-`prepare` 加载绘制依赖的资源。浏览器挂载和页面 PNG 导出共用模板的 `Render` 组件。Node 渲染使用原生 Canvas，复用游戏王组件底层的卡面画笔和资源配置。游戏王的 3D 预览作为可选的 `Preview` 接入，共用同一份卡面像素。导出直接按目标尺寸重新绘制，默认生成 1626 × 2370 的 PNG。
+`prepare` 加载绘制依赖的资源。浏览器挂载和页面 PNG 导出共用模板的 `Render` 组件。Node 渲染使用原生 Canvas，复用同一棵游戏王卡面 TSX 组件树。游戏王的 3D 预览作为可选的 `Preview` 接入，共用同一份卡面像素。导出直接按目标尺寸重新绘制，默认生成 1626 × 2370 的 PNG。
 
 `@kinyo/yugioh` 导出 `YugiohForm`、`YugiohCard` 和 `createYugiohTemplate`。使用方可传入素材目录或按路径解析素材。示例站点使用原仓库 `source/mold/` 中现有的字体、卡框和图标。卡图由用户上传。鼠标悬停在游戏王卡面上时，站点按需加载 Kinyo Three 来绘制透视倾斜，并用独立遮罩照亮烫金卡名和防伪标志。鼠标移开后恢复平面预览。启用减少动态效果或无法使用 WebGL 2 时，显示静态卡面。PNG 导出始终使用平面画笔。
 
@@ -90,9 +90,11 @@ const png = await render({ name: '星野信使' }, { scale: 1 })
 
 原有 `ygo-card` 和 `ygo-card-node` 入口继续提供向后兼容，采用新版组件 API 时使用 `@kinyo/yugioh`。
 
-## 游戏王画笔
+## 游戏王组件
 
-游戏王的历史字段在 `legacy-data.ts` 转为 `YugiohData`。卡框、图标和排版由 `face.ts` 与 `profiles.ts` 从这份数据决定。浏览器 Kinyo 组件与 Node Canvas 入口都调用 `painter.ts`，按图层绘制卡图、卡框、文字与防伪标记。构建会检查两个 SDK 入口的依赖，防止重新引入旧画笔。
+[卡面](packages/yugioh/src/card.tsx)由 Kinyo UI TSX 组件组成。卡框、卡图、卡名、属性与星级、效果文字、攻防、链接箭头和印刷信息各自声明图层。[图层组件](packages/yugioh/src/card-layers.tsx)用 `CardBitmap` 和 `CardLabel` 描述图片与文字，字宽测量、特殊断行和旋转使用 Canvas 2D。重叠图层按同一顺序在一张 Canvas 上合成，浏览器挂载、3D 贴图、PNG 导出和 Node 使用这棵组件树。
+
+[表单](packages/yugioh/src/form.tsx)分为基本信息、怪兽字段或魔法陷阱字段、外观和印刷信息。表单和卡面共享 `YugiohData`，旧字段在 SDK 入口转换。构建检查浏览器和 Node 入口的依赖，避免重新引入旧画笔。
 
 ## 像素回归
 
