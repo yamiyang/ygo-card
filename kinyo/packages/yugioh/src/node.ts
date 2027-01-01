@@ -7,6 +7,7 @@ import type { YugiohData } from './data'
 export { defaultYugiohData, fromLegacy, type YugiohData, type LegacyOptions } from './data'
 
 const origin = 'https://kinyo-render.invalid'
+const bundledMold = fileURLToPath(new URL('./mold/', import.meta.url))
 const browserRuntime = fileURLToPath(new URL('./node-runtime.js', import.meta.url))
 const mimeTypes: Readonly<Record<string, string>> = {
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
@@ -15,7 +16,7 @@ const mimeTypes: Readonly<Record<string, string>> = {
 }
 
 export interface YugiohRendererOptions {
-  assetRoot: string
+  assetRoot?: string
   launchOptions?: LaunchOptions
 }
 
@@ -57,8 +58,8 @@ async function serveAsset(route: Route, root: string) {
 }
 
 /** Reuse one Chromium page and its loaded fonts across PNG renders. */
-export async function createYugiohRenderer(options: YugiohRendererOptions) {
-  const root = await realpath(options.assetRoot)
+export async function createYugiohRenderer(options: YugiohRendererOptions = {}) {
+  const root = await realpath(options.assetRoot ?? bundledMold)
   const { chromium } = await import('playwright')
   const browser = await chromium.launch({ headless: true, ...options.launchOptions })
   try {
@@ -100,7 +101,7 @@ export async function createYugiohRenderer(options: YugiohRendererOptions) {
 }
 
 export async function render(
-  value: YugiohData, options: YugiohRendererOptions & YugiohRenderOptions,
+  value: YugiohData, options: YugiohRendererOptions & YugiohRenderOptions = {},
 ) {
   const renderer = await createYugiohRenderer(options)
   try {

@@ -4,3 +4,4 @@ node_modules/
 /kinyo/packages/*/dist/
 /kinyo/test-results/
 /kinyo/playwright-report/
+/kinyo/packages/yugioh/README.md

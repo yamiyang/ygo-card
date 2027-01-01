@@ -1,11 +1,8 @@
 import { expect, test } from '@playwright/test'
-import { fileURLToPath } from 'node:url'
 import { createYugiohRenderer, defaultYugiohData } from '@kinyo/yugioh/node'
 
-const assetRoot = fileURLToPath(new URL('../../source/mold/', import.meta.url))
-
 test('the Node SDK renders the same PNG pixels as the mounted Kinyo component', async ({ page }) => {
-  const renderer = await createYugiohRenderer({ assetRoot })
+  const renderer = await createYugiohRenderer()
   try {
     const value = { ...defaultYugiohData(), language: 'jp', hologram: true, nameColor: '#fbd705' }
     const [one, failed, two] = await Promise.allSettled([

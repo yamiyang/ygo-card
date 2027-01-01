@@ -14,5 +14,15 @@
   },
   "peerDependencies": {
     "@kinyo/ui": "2.0.0-dev.12"
+  },
+  "description": "Kinyo template components, mounting, and PNG export",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yamiyang/ygo-card.git",
+    "directory": "kinyo/packages/template"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
   }
 }

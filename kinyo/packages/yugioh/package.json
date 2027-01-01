@@ -2,7 +2,7 @@
   "name": "@kinyo/yugioh",
   "version": "0.1.0",
   "type": "module",
-  "license": "ISC",
+  "license": "AFL-3.0",
   "files": [
     "dist"
   ],
@@ -14,7 +14,8 @@
     "./node": {
       "types": "./dist/node.d.ts",
       "import": "./dist/node.js"
-    }
+    },
+    "./mold/*": "./dist/mold/*"
   },
   "peerDependencies": {
     "@kinyo/ui": "2.0.0-dev.12",
@@ -25,5 +26,15 @@
     "playwright": {
       "optional": true
     }
+  },
+  "description": "Render Yu-Gi-Oh! cards with Kinyo in browsers and Node.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yamiyang/ygo-card.git",
+    "directory": "kinyo/packages/yugioh"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
   }
 }

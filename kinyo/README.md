@@ -1,6 +1,6 @@
 # Kinyo Template SDK
 
-[项目首页](../README.md) · [开发指南](../CONTRIBUTING.md)
+[项目首页](../README.md) · [组件参数和可选值](docs/card-data.md) · [开发指南](../CONTRIBUTING.md)
 
 这个工作区包含通用模板编辑器和游戏王制卡模板。原仓库根目录仍可构建旧版 `ygo-card`。
 
@@ -63,13 +63,13 @@ card.unmount()
 
 ## Node.js
 
-安装 `playwright` 后运行 `npx playwright install chromium`。Node 在无头 Chromium 中渲染同一个 Kinyo 组件，返回 PNG `Buffer`。素材目录指向旧仓库的 `source/mold` 或部署时提供的同结构目录。使用本地卡图时，给 `render` 传入 `artworkPath`。
+安装 `playwright` 后运行 `npx playwright install chromium`。Node 在无头 Chromium 中渲染同一个 Kinyo 组件，返回 PNG `Buffer`。默认使用 npm 包附带的卡框和字体。需要自己的素材时，可以用 `assetRoot` 指定同结构的目录。使用本地卡图时，给 `render` 传入 `artworkPath`。
 
 ```js
 import { writeFile } from 'node:fs/promises'
 import { createYugiohRenderer, defaultYugiohData } from '@kinyo/yugioh/node'
 
-const renderer = await createYugiohRenderer({ assetRoot: '../source/mold' })
+const renderer = await createYugiohRenderer()
 try {
   const png = await renderer.render(defaultYugiohData(), { scale: 2 })
   await writeFile('card.png', png)
@@ -83,7 +83,7 @@ try {
 ```js
 import { defaultYugiohData, render } from '@kinyo/yugioh/node'
 
-const png = await render(defaultYugiohData(), { assetRoot: '../source/mold', scale: 1 })
+const png = await render(defaultYugiohData(), { scale: 1 })
 ```
 
 原有 `ygo-card` 和 `ygo-card-node` 入口继续提供向后兼容，采用新版组件 API 时使用 `@kinyo/yugioh`。
