@@ -46,3 +46,32 @@ test('the Node SDK draws frames, artwork, and card names directly on native Canv
   }
   await expect(renderer.render({ name: 'Closed' })).rejects.toThrow('closed')
 })
+
+test('original type fields and the types tuple produce the same card as modern data', async () => {
+  const renderer = await createYugiohRenderer()
+  const modern = {
+    name: 'Star Messenger', language: 'en', frame: 'effect', pendulum: true, extraTrait: 'tz',
+    pendulumScale: 4, pendulumEffect: 'Pendulum effect.', description: 'Monster effect.',
+    attack: '1600', defense: '1200', hologram: true,
+  }
+  const details = {
+    name: modern.name, lang: 'en', lb_number: 4, lb_desc: modern.pendulumEffect,
+    desc: modern.description, attack: 1600, defend: 1200,
+  }
+  try {
+    const expected = await renderer.render(modern, { scale: 1 })
+    expect(await renderer.render({
+      ...details, type: 'monster', type2: 'effect', type3: 'pendulum', type4: 'tuner',
+    }, { scale: 1 })).toEqual(expected)
+    expect(await renderer.render({
+      ...details, types: ['monster', 'xg', 'lb', 'tz'],
+    }, { scale: 1 })).toEqual(expected)
+
+    const spell = { name: 'Star Passage', language: 'en', frame: 'spell', subtype: 'sg', hologram: true }
+    expect(await renderer.render({
+      name: spell.name, lang: 'en', type: 'spell', type2: 'quick-play',
+    }, { scale: 1 })).toEqual(await renderer.render(spell, { scale: 1 }))
+  } finally {
+    await renderer.close()
+  }
+})

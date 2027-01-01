@@ -3,7 +3,7 @@ import { emptyCard, resolveYugiohData, type YugiohInput, type YugiohData } from 
 import { paintYugioh, resourceLoader, yugiohSize, type PreparedYugioh, type YugiohAssets } from './render.js'
 import { YugiohForm } from './form.js'
 
-export { fromLegacy, type YugiohInput, type YugiohData, type LegacyOptions, type Frame, type Language } from './data.js'
+export { fromLegacy, type YugiohInput, type LegacyYugiohInput, type ModernYugiohInput, type YugiohData, type LegacyOptions, type Frame, type Language } from './data.js'
 export { goldNameColor, paintReflectionMasks, yugiohSize, type YugiohAssets, type PreparedYugioh } from './render.js'
 export { YugiohForm } from './form.js'
 

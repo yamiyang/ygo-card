@@ -5,7 +5,7 @@ import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas'
 import { resolveYugiohData, type YugiohInput } from './data.js'
 import { createResourceLoader, paintYugioh, yugiohSize } from './render.js'
 
-export { fromLegacy, type YugiohInput, type YugiohData, type LegacyOptions } from './data.js'
+export { fromLegacy, type YugiohInput, type LegacyYugiohInput, type ModernYugiohInput, type YugiohData, type LegacyOptions } from './data.js'
 
 const bundledAssets = fileURLToPath(new URL('./assets/', import.meta.url))
 const fontFamilies = new Map<string, string>()

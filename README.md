@@ -21,7 +21,7 @@ npm install @kinyo/yugioh
 
 ## Define one card
 
-Save this complete input as `card-data.mjs`. Both examples below use the same file.
+Save this complete input as `card-data.mjs`. Both examples below use the same file and also accept [original `ygo-card` inputs with `type` through `type4`](#original-card-type-fields).
 
 ```js
 export const card = {
@@ -103,7 +103,7 @@ await writeFile('card.png', await render(card))
 
 ## Card data
 
-Pass a `YugiohInput` object to render a card. Only `name` is required. The SDK fills in omitted fields.
+Pass a `YugiohInput` object to render a card. For the fields below, only `name` is required. The SDK also accepts the [original four type fields](#original-card-type-fields) directly.
 
 ### Identity, frame, and artwork
 
@@ -154,5 +154,36 @@ Trait keys are `''` (none), `tc` (Normal), `ec` (Gemini), `tz` (Tuner), `tm` (Un
 | `outlineWidth` | Number in original card pixels | Title outline thickness. The editor accepts 0 through 12. |
 | `foilImage` | Image URL, data URL, or `''` | An optional overlay for the illustration. |
 | `foilOpacity` | Number from 0 to 1 | Opacity of the illustration overlay. Zero disables it. |
+
+### Original card type fields
+
+The browser and Node `render()` functions also accept the original [ygo-card data format](DOC.md).
+
+| Original field | Meaning | Current equivalent |
+| --- | --- | --- |
+| `type` | `monster`, `spell`, or `trap` | The category is inferred from `frame`. |
+| `type2` | Monster frame, or spell/trap subtype. For example, `effect` / `xg`, `synchro` / `tt`, or `quick-play` / `sg`. | `frame` for monsters, `subtype` for spells and traps. |
+| `type3` | First additional monster type, such as `tuner` / `tz`. Use `pendulum` / `lb` here to enable the Pendulum frame. | `trait` or `pendulum`. |
+| `type4` | Second additional monster type. With a Pendulum card, this can carry a trait such as `tuner` / `tz`. | `extraTrait`. |
+
+Short codes and the original lowercase English names are accepted. The `types` tuple can also supply the four fields in order. The original `desc`, `defend`, `_id`, `link`, and `lb_desc` fields are supported. For the Pendulum scale, both `lb_num` and the documented `lb_number` work.
+
+```js
+const card = {
+  name: 'Star Messenger',
+  type: 'monster',
+  type2: 'effect',
+  type3: 'pendulum',
+  type4: 'tuner',
+  lb_number: 4,
+  lb_desc: 'A traveler watches over the stars.',
+  desc: 'A traveler who carries messages between the stars.',
+  race: 'spellcaster',
+  attribute: 'light',
+  level: 4,
+  attack: 1600,
+  defend: 1200,
+}
+```
 
 [Component props and Node options](kinyo/docs/card-data.md) · [Browser and batch rendering](kinyo/README.md) · [简体中文](README_CN.md)

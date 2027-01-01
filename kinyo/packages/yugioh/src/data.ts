@@ -45,7 +45,45 @@ export interface YugiohData {
   foilOpacity: number
 }
 
-export type YugiohInput = Pick<YugiohData, 'name'> & Partial<Omit<YugiohData, 'name'>>
+export type ModernYugiohInput = Pick<YugiohData, 'name'> & Partial<Omit<YugiohData, 'name'>>
+
+type LegacyCategory = 'monster' | 'spell' | 'trap'
+type LegacyTypeList = readonly [LegacyCategory, string, string?, string?]
+
+interface LegacyCardFields {
+  name: string
+  type2?: string
+  type3?: string
+  type4?: string
+  desc?: string
+  _id?: string | number
+  lang?: Language
+  artwork?: string
+  attribute?: Attribute
+  race?: string
+  level?: number
+  attack?: string | number
+  defend?: string | number
+  link?: readonly boolean[]
+  lb_num?: number
+  lb_number?: number
+  lb_desc?: string
+  cardbag?: string
+  copyright?: string
+  color?: string
+  outlineColor?: string
+  outlineWidth?: number
+  holo?: boolean
+  cardbagSwitch?: boolean
+  passwordSwitch?: boolean
+}
+
+export type LegacyYugiohInput = LegacyCardFields & (
+  { type: LegacyCategory; types?: LegacyTypeList } |
+  { type?: LegacyCategory; types: LegacyTypeList }
+)
+
+export type YugiohInput = ModernYugiohInput | LegacyYugiohInput
 
 export function emptyCard(): YugiohData {
   return {
@@ -59,6 +97,11 @@ export function emptyCard(): YugiohData {
 }
 
 export function resolveYugiohData(value: YugiohInput): YugiohData {
+  if ('type' in value || 'types' in value) {
+    return fromLegacy({ ...value }, {
+      holo: value.holo, cardbagSwitch: value.cardbagSwitch, passwordSwitch: value.passwordSwitch,
+    })
+  }
   return Object.assign(emptyCard(), Object.fromEntries(
     Object.entries(value).filter(([, entry]) => entry !== undefined),
   ))
@@ -108,8 +151,9 @@ export interface LegacyOptions {
 export function fromLegacy(raw: Record<string, unknown>, options: LegacyOptions = {}): YugiohData {
   const data = transType(typeof raw.type === 'number' ? variation(raw) || raw : raw)
   const base = emptyCard()
+  const type2 = data.type2 === 'token' || data.type2 === 'to' ? 'tk' : data.type2
   const frame = data.type === 'spell' || data.type === 'trap' ? data.type
-    : (Object.keys(frames) as Frame[]).find(key => frames[key] === data.type2) ?? base.frame
+    : (Object.keys(frames) as Frame[]).find(key => frames[key] === type2) ?? base.frame
   const text = (value: unknown, fallback = '') =>
     typeof value === 'string' || typeof value === 'number' ? String(value) : fallback
   const number = (value: unknown, fallback: number) =>
@@ -128,7 +172,7 @@ export function fromLegacy(raw: Record<string, unknown>, options: LegacyOptions 
     race: text(data.race, base.race), trait: data.type3 === 'lb' ? '' : text(data.type3),
     extraTrait: text(data.type4), level: number(data.level, base.level),
     attack: text(data.attack, base.attack), defense: text(data.defend, base.defense),
-    pendulum: data.type3 === 'lb' && canPendulum(frame), pendulumScale: number(data.lb_num, 0),
+    pendulum: data.type3 === 'lb' && canPendulum(frame), pendulumScale: number(data.lb_num ?? data.lb_number, 0),
     pendulumEffect: text(data.lb_desc), setCode: text(data.cardbag), password: text(data._id),
     copyright: text(data.copyright), showSetCode: options.cardbagSwitch ?? false,
     showPassword: options.passwordSwitch ?? false, hologram: options.holo ?? true,
