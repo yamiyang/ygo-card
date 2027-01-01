@@ -1,4 +1,4 @@
-import { Button, Column, Row, ScrollView, Text, View, component } from '@kinyo/ui'
+import { Button, Column, Row, ScrollView, Text, View, component, createApp } from '@kinyo/ui'
 import type { Node } from '@kinyo/ui'
 import { editorPalette, editorTheme } from './appearance'
 
@@ -14,6 +14,7 @@ export interface RenderProps<Data, Resources> {
   resources: Resources
   width: number
   height: number
+  resolution?: { width: number; height: number }
 }
 
 export interface PreviewProps<Data, Resources> extends RenderProps<Data, Resources> {
@@ -33,22 +34,61 @@ export interface Template<Data, Resources> {
   Render: (props: RenderProps<Data, Resources>) => Node
   Preview?: (props: PreviewProps<Data, Resources>) => Node
   prepare: (value: Data) => Promise<Resources>
-  paint: (canvas: HTMLCanvasElement, value: Data, resources: Resources) => void
 }
 
 export function defineTemplate<Data, Resources>(definition: Template<Data, Resources>) {
   return definition
 }
 
+export function mountTemplate<Data, Resources>(
+  canvas: HTMLCanvasElement, template: Template<Data, Resources>, options: { scale?: number } = {},
+) {
+  const scale = options.scale ?? 1
+  if (!Number.isFinite(scale) || scale <= 0) throw new RangeError('Invalid output scale')
+  const width = Math.max(1, Math.round(template.size.width * scale))
+  const height = Math.max(1, Math.round(template.size.height * scale))
+  const resolution = { width, height }
+  const app = createApp(canvas, { width, height, pixelRatio: 1, semantics: false, painterBatching: false })
+  let revision = 0
+  let closed = false
+
+  return {
+    canvas,
+    async render(value: Data) {
+      if (closed) throw new Error('Template mount is closed')
+      const current = ++revision
+      let resources: Resources
+      try {
+        resources = await template.prepare(value)
+      } catch (error) {
+        if (current === revision) throw error
+        return false
+      }
+      if (current !== revision) return false
+      app.render(template.Render({ width, height, value, resources, resolution }))
+      await app.flush()
+      return current === revision
+    },
+    unmount() {
+      if (closed) return
+      closed = true
+      revision++
+      app.unmount()
+    },
+  }
+}
+
 export async function renderTemplate<Data, Resources>(
   template: Template<Data, Resources>, value: Data, scale = 1,
 ): Promise<HTMLCanvasElement> {
-  if (!Number.isFinite(scale) || scale <= 0) throw new RangeError('Invalid output scale')
   const canvas = document.createElement('canvas')
-  canvas.width = Math.max(1, Math.round(template.size.width * scale))
-  canvas.height = Math.max(1, Math.round(template.size.height * scale))
-  template.paint(canvas, value, await template.prepare(value))
-  return canvas
+  const mount = mountTemplate(canvas, template, { scale })
+  try {
+    await mount.render(value)
+    return canvas
+  } finally {
+    mount.unmount()
+  }
 }
 
 export async function exportTemplate<Data, Resources>(
@@ -62,16 +102,18 @@ export async function exportTemplate<Data, Resources>(
 
 export function rasterView<Data, Resources>(
   size: Template<Data, Resources>['size'],
-  paint: Template<Data, Resources>['paint'],
+  paint: (canvas: HTMLCanvasElement, value: Data, resources: Resources) => void,
 ) {
   return component<RenderProps<Data, Resources>>('canvas', () => {
     let surface: HTMLCanvasElement
     let previous: RenderProps<Data, Resources> | undefined
     return ({ ctx, width, height, props }) => {
-      if (!previous || props.value !== previous.value || props.resources !== previous.resources) {
+      const resolution = props.resolution ?? size
+      if (!previous || props.value !== previous.value || props.resources !== previous.resources
+        || surface.width !== resolution.width || surface.height !== resolution.height) {
         surface ??= document.createElement('canvas')
-        surface.width = size.width
-        surface.height = size.height
+        surface.width = resolution.width
+        surface.height = resolution.height
         paint(surface, props.value, props.resources)
         previous = props
       }

@@ -15,3 +15,23 @@ for (const [name, entry] of [['template', 'index.tsx'], ['yugioh', 'index.ts']])
     stdio: 'inherit',
   })
 }
+
+await build({
+  entryPoints: ['packages/yugioh/src/node.ts'],
+  outfile: 'packages/yugioh/dist/node.js',
+  bundle: true,
+  packages: 'external',
+  platform: 'node',
+  format: 'esm',
+  target: 'node22',
+})
+
+await build({
+  entryPoints: ['packages/yugioh/src/node-runtime.ts'],
+  outfile: 'packages/yugioh/dist/node-runtime.js',
+  bundle: true,
+  format: 'iife',
+  platform: 'browser',
+  target: 'es2022',
+  minify: true,
+})

@@ -1,5 +1,7 @@
 # ygo-card
 
+The Kinyo rewrite in [`kinyo/`](kinyo/README.md) exposes a standalone browser mount and a Node PNG renderer through `@kinyo/yugioh`.
+
 <a href="https://www.npmjs.com/package/ygo-card">
   <img src="https://img.shields.io/npm/v/ygo-card"/>
 </a>

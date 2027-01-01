@@ -1,5 +1,7 @@
 # ygo-card
 
+[Kinyo 重构版](kinyo/README.md)通过 `@kinyo/yugioh` 提供浏览器独立挂载和 Node PNG 渲染。
+
 <a href="https://www.npmjs.com/package/ygo-card">
   <img src="https://img.shields.io/npm/v/ygo-card"/>
 </a>

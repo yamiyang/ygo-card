@@ -9,7 +9,7 @@
     "dev": "vite",
     "build": "node build.mjs && vite build",
     "check": "tsc --noEmit",
-    "test": "playwright test"
+    "test": "node build.mjs && playwright test"
   },
   "dependencies": {
     "@kinyo/template": "*",
@@ -19,6 +19,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.60.0",
+    "@types/node": "^22.20.8",
     "@types/three": "0.188.0",
     "esbuild": "0.28.2",
     "typescript": "5.9.3",

@@ -91,3 +91,31 @@ test('the header stays centered and exposes the Kinyo and GitHub links', async (
     'https://github.com/yamiyang/ygo-card',
   ])
 })
+
+test('the browser mount keeps one Kinyo instance and commits the newest update', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const [{ mountYugioh, defaultYugiohData }, { resolveYugiohAsset }] = await Promise.all([
+      import('/packages/yugioh/src/index.ts'), import('/site/assets.ts'),
+    ])
+    const data = defaultYugiohData()
+    const canvas = document.createElement('canvas')
+    const mount = mountYugioh(canvas, { resolve: resolveYugiohAsset })
+    const first = await mount.render(data)
+    const initial = canvas.toDataURL()
+    const updates = await Promise.all([
+      mount.render({ ...data, name: '过时的更新' }),
+      mount.render({ ...data, name: '最新的更新' }),
+    ])
+    const updated = initial !== canvas.toDataURL()
+    mount.unmount()
+    const replacement = mountYugioh(canvas, { resolve: resolveYugiohAsset })
+    try {
+      await replacement.render({ ...data, name: '最新的更新' })
+      return { first, updates, updated }
+    } finally {
+      replacement.unmount()
+    }
+  })
+  expect(result).toEqual({ first: true, updates: [false, true], updated: true })
+})

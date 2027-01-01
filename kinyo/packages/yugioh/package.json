@@ -10,10 +10,20 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "import": "./dist/node.js"
     }
   },
   "peerDependencies": {
     "@kinyo/ui": "2.0.0-dev.12",
-    "@kinyo/template": "^0.1.0"
+    "@kinyo/template": "^0.1.0",
+    "playwright": "^1.60.0"
+  },
+  "peerDependenciesMeta": {
+    "playwright": {
+      "optional": true
+    }
   }
 }
