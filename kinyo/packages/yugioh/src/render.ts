@@ -1,5 +1,6 @@
 import { configs, paintLegacy } from './legacy-source.js'
-import { toLegacy, type YugiohData } from './data'
+import type { LegacyConfig, RasterCanvas } from './painter-types.js'
+import { attributes, toLegacy, type YugiohData } from './data.js'
 
 export const yugiohSize = { width: 813, height: 1185 }
 
@@ -7,18 +8,15 @@ export interface YugiohAssets {
   resolve: (path: string) => string
 }
 
-interface LegacyConfig {
-  fonts: Record<string, { name: string; type: string }>
-  style: {
-    fontMap: Record<string, string>
-    name: { font: string; fontSize: number; position: [number, number]; maxWidth: number }
-    holo: { position: [number, number]; size: [number, number] }
-  }
+export interface PreparedYugioh<Image = HTMLImageElement> {
+  config: LegacyConfig
+  files: Record<string, Image>
 }
 
-export interface PreparedYugioh {
-  config: LegacyConfig
-  files: Record<string, HTMLImageElement>
+interface ResourcePlatform<Image> {
+  loadImage(url: string): Promise<Image>
+  loadArtwork?(url: string): Promise<Image>
+  loadFont(url: string, family: string): Promise<string>
 }
 
 export function assetDirectory(root: string): YugiohAssets {
@@ -40,43 +38,47 @@ function cached<Key, Value>(cache: Map<Key, Promise<Value>>, key: Key, load: () 
 let nextFontFamily = 0
 
 export function resourceLoader(assets: YugiohAssets) {
-  const fixedImages = new Map<string, Promise<HTMLImageElement>>()
-  const faces = new Map<string, Promise<string>>()
-  const photos = new Map<string, Promise<HTMLImageElement>>()
-
-  function loadImage(url: string, cache: Map<string, Promise<HTMLImageElement>>) {
-    return cached(cache, url, async () => {
+  return createResourceLoader(assets, {
+    async loadImage(url) {
       const image = new Image()
       if (/^https?:/i.test(url)) image.crossOrigin = 'anonymous'
       image.src = url
       await image.decode().catch(() => { throw new Error(`无法加载图片 ${url.slice(0, 120)}`) })
       return image
-    })
-  }
+    },
+    async loadFont(url, family) {
+      const face = new FontFace(family, `url(${JSON.stringify(url)})`)
+      await face.load().catch(() => { throw new Error(`无法加载字体 ${url}`) })
+      document.fonts.add(face)
+      return family
+    },
+  })
+}
+
+export function createResourceLoader<Image>(assets: YugiohAssets, platform: ResourcePlatform<Image>) {
+  const fixedImages = new Map<string, Promise<Image>>()
+  const faces = new Map<string, Promise<string>>()
+  const photos = new Map<string, Promise<Image>>()
 
   function loadPhoto(url: string) {
     if (photos.size >= 4 && !photos.has(url)) {
       const oldest = photos.keys().next().value
       if (oldest !== undefined) photos.delete(oldest)
     }
-    return loadImage(url, photos)
+    return cached(photos, url, () => (platform.loadArtwork ?? platform.loadImage)(url))
   }
 
   function loadFace(name: string, url: string) {
-    return cached(faces, JSON.stringify([name, url]), async () => {
-      const family = `KinyoYugioh${++nextFontFamily}`
-      const face = new FontFace(family, `url(${JSON.stringify(url)})`)
-      await face.load().catch(() => { throw new Error(`无法加载字体 ${name}`) })
-      document.fonts.add(face)
-      return family
-    })
+    return cached(faces, JSON.stringify([name, url]), () =>
+      platform.loadFont(url, `KinyoYugioh${++nextFontFamily}`))
   }
 
-  return async function prepare(data: YugiohData): Promise<PreparedYugioh> {
+  return async function prepare(data: YugiohData): Promise<PreparedYugioh<Image>> {
     const card = toLegacy(data)
     const original = configs[data.language]
     const lang = data.language === 'en' ? 'en' : data.language.startsWith('jp') ? 'jp' : 'cn'
     const monster = card.type === 'monster'
+    if (monster && !attributes.includes(data.attribute)) throw new Error('Invalid monster attribute')
     const frame = monster ? `monster_${card.type2}${card.type3 === 'lb' ? '_lb' : ''}` : card.type
     const paths: Record<string, string> = {
       mold: `frame/${frame}.jpg`,
@@ -96,8 +98,10 @@ export function resourceLoader(assets: YugiohAssets) {
         const filename = font.name === 'cn_simplify.ttf' ? 'cn_simplify.TTF' : font.name
         return [name, await loadFace(name, assets.resolve(`font/${filename}`))] as const
       })),
-      Promise.all(Object.entries(paths).map(async ([key, path]) =>
-        [key, await loadImage(assets.resolve(path), fixedImages)] as const)),
+      Promise.all(Object.entries(paths).map(async ([key, path]) => {
+        const url = assets.resolve(path)
+        return [key, await cached(fixedImages, url, () => platform.loadImage(url))] as const
+      })),
       data.artwork ? loadPhoto(data.artwork) : undefined,
       data.foilImage && data.foilOpacity > 0 ? loadPhoto(data.foilImage) : undefined,
     ])
@@ -112,7 +116,7 @@ export function resourceLoader(assets: YugiohAssets) {
   }
 }
 
-export function paintYugioh(canvas: HTMLCanvasElement, value: YugiohData, prepared: PreparedYugioh) {
+export function paintYugioh<Image>(canvas: RasterCanvas, value: YugiohData, prepared: PreparedYugioh<Image>) {
   paintLegacy(canvas, toLegacy(value), prepared.files, {
     config: prepared.config, lang: value.language, holo: value.hologram,
     passwordSwitch: value.showPassword, cardbagSwitch: value.showSetCode, color: value.nameColor,

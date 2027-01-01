@@ -50,4 +50,4 @@ npm run build:packages
 npx playwright test test/render.spec.js
 ```
 
-`test/node-render.spec.js` 还会比较 Node 输出与浏览器独立挂载的像素。CI 失败时可以从 Actions 下载 Playwright 产物，查看失败上下文和跟踪记录。
+`test/node-render.spec.js` 还会检查 Node 原生 Canvas 的导出尺寸、卡图和卡名。浏览器回归与 Node 渲染使用各自的 Canvas 后端。CI 失败时可以从 Actions 下载 Playwright 产物，查看失败上下文和跟踪记录。

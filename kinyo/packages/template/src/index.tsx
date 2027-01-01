@@ -1,8 +1,8 @@
 import { Button, Column, Row, ScrollView, Text, View, component, createApp } from '@kinyo/ui'
 import type { Node } from '@kinyo/ui'
-import { editorPalette, editorTheme } from './appearance'
+import { editorPalette, editorTheme } from './appearance.js'
 
-export { editorPalette, editorTheme } from './appearance'
+export { editorPalette, editorTheme } from './appearance.js'
 
 export interface FormProps<Data> {
   value: Data

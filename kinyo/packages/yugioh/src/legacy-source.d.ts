@@ -1,19 +1,12 @@
-export interface LegacyConfig {
-  fonts: Record<string, { name: string; type: string }>
-  style: {
-    fontMap: Record<string, string>
-    name: { font: string; fontSize: number; position: [number, number]; maxWidth: number }
-    holo: { position: [number, number]; size: [number, number] }
-  }
-}
+import type { LegacyConfig, RasterCanvas } from './painter-types.js'
 
 export const configs: Record<'cn' | 'cnSimplify' | 'jp' | 'jpNotation' | 'en', LegacyConfig>
 export function transType(data: Record<string, unknown>): Record<string, unknown>
 export function variation(data: Record<string, unknown>): Record<string, unknown> | false
-export function paintLegacy(
-  canvas: HTMLCanvasElement,
+export function paintLegacy<Image>(
+  canvas: RasterCanvas,
   values: Record<string, unknown>,
-  files: Record<string, HTMLImageElement>,
+  files: Record<string, Image>,
   options: {
     config: LegacyConfig
     lang: string
@@ -24,6 +17,6 @@ export function paintLegacy(
     outlineColor?: string
     outlineWidth?: number
     flash: number
-    flashImg?: HTMLImageElement
+    flashImg?: Image
   },
 ): void

@@ -4,11 +4,10 @@ Render a Yu-Gi-Oh! card to PNG in Node.js with Kinyo.
 
 ## Install
 
-Use Node.js 22.
+Use Node.js 22. The Node SDK draws with a native Canvas backend.
 
 ```sh
-npm install @kinyo/yugioh playwright
-npx playwright install chromium
+npm install @kinyo/yugioh
 ```
 
 ## Render one card

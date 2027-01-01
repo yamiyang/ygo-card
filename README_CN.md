@@ -4,11 +4,10 @@
 
 ## 安装
 
-使用 Node.js 22。
+使用 Node.js 22。SDK 直接使用 Node Canvas 绘制。
 
 ```sh
-npm install @kinyo/yugioh playwright
-npx playwright install chromium
+npm install @kinyo/yugioh
 ```
 
 ## 渲染一张卡

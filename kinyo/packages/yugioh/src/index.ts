@@ -1,11 +1,11 @@
 import { defineTemplate, mountTemplate, rasterView } from '@kinyo/template'
-import { defaultYugiohData, type YugiohData } from './data'
-import { paintYugioh, resourceLoader, yugiohSize, type PreparedYugioh, type YugiohAssets } from './render'
-import { YugiohForm } from './form'
+import { defaultYugiohData, type YugiohData } from './data.js'
+import { paintYugioh, resourceLoader, yugiohSize, type PreparedYugioh, type YugiohAssets } from './render.js'
+import { YugiohForm } from './form.js'
 
-export { defaultYugiohData, fromLegacy, type YugiohData, type LegacyOptions, type Frame, type Language } from './data'
-export { assetDirectory, goldNameColor, paintReflectionMasks, yugiohSize, type YugiohAssets, type PreparedYugioh } from './render'
-export { YugiohForm } from './form'
+export { defaultYugiohData, fromLegacy, type YugiohData, type LegacyOptions, type Frame, type Language } from './data.js'
+export { assetDirectory, goldNameColor, paintReflectionMasks, yugiohSize, type YugiohAssets, type PreparedYugioh } from './render.js'
+export { YugiohForm } from './form.js'
 
 export const YugiohCard = rasterView<YugiohData, PreparedYugioh>(yugiohSize, paintYugioh)
 

@@ -1,10 +1,11 @@
 import { build } from 'esbuild'
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, cpSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { relative, sep } from 'node:path'
 
 for (const [name, entry] of [['template', 'index.tsx'], ['yugioh', 'index.ts']]) {
   const directory = `packages/${name}`
+  rmSync(`${directory}/dist`, { recursive: true, force: true })
   await build({
     entryPoints: [`${directory}/src/${entry}`],
     outfile: `${directory}/dist/index.js`,
@@ -26,16 +27,6 @@ await build({
   platform: 'node',
   format: 'esm',
   target: 'node22',
-})
-
-await build({
-  entryPoints: ['packages/yugioh/src/node-runtime.ts'],
-  outfile: 'packages/yugioh/dist/node-runtime.js',
-  bundle: true,
-  format: 'iife',
-  platform: 'browser',
-  target: 'es2022',
-  minify: true,
 })
 
 const yugiohPackage = 'packages/yugioh'

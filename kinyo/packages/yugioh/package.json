@@ -18,14 +18,8 @@
     "./mold/*": "./dist/mold/*"
   },
   "peerDependencies": {
-    "@kinyo/ui": "2.0.0-dev.12",
     "@kinyo/template": "^0.1.0",
-    "playwright": "^1.60.0"
-  },
-  "peerDependenciesMeta": {
-    "playwright": {
-      "optional": true
-    }
+    "@kinyo/ui": "2.0.0-dev.12"
   },
   "description": "Render Yu-Gi-Oh! cards with Kinyo in browsers and Node.js",
   "repository": {
@@ -36,5 +30,8 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1"
   }
 }

@@ -5,8 +5,8 @@ import { editorPalette, editorTheme, type FormProps } from '@kinyo/template'
 import {
   attributes, canPendulum, frames, isMonster, monsterTraits, selectFrame, spellTypes, trapTypes,
   type Attribute, type Frame, type Language, type YugiohData,
-} from './data'
-import { goldNameColor, hasGoldName } from './render'
+} from './data.js'
+import { goldNameColor, hasGoldName } from './render.js'
 
 const frameLabels: Record<Frame, string> = {
   normal: '通常怪兽', effect: '效果怪兽', ritual: '仪式怪兽', fusion: '融合怪兽',

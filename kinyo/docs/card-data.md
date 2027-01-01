@@ -39,6 +39,5 @@ The optional second argument to `render(value, options)` accepts:
 | `scale` | Output multiplier relative to 813 × 1185. Defaults to `2`, giving 1626 × 2370. |
 | `artworkPath` | Local PNG, JPEG, GIF, or WebP. Replaces `value.artwork` for that render. |
 | `assetRoot` | Filesystem path to a custom mold directory. Omit it to use the assets bundled with the package. |
-| `launchOptions` | Optional Playwright Chromium launch settings. |
 
 See [SDK usage](../README.md) for keeping a renderer open across multiple cards.

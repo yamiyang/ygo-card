@@ -22,7 +22,7 @@ npm run dev
 - `Form` 接收 `value` 和 `onChange`。它负责控件、条件显示和需要一起更新的字段。
 - `Render` 接收同一个 `value` 和已经加载好的 `resources`。它负责卡面预览。
 
-`prepare` 加载绘制依赖的资源。浏览器挂载、PNG 导出和 Node 渲染共用模板的 `Render` 组件。游戏王的 3D 预览作为可选的 `Preview` 接入，共用同一份卡面像素。导出直接按目标尺寸重新绘制，默认生成 1626 × 2370 的 PNG。
+`prepare` 加载绘制依赖的资源。浏览器挂载和页面 PNG 导出共用模板的 `Render` 组件。Node 渲染使用原生 Canvas，复用游戏王组件底层的卡面画笔和资源配置。游戏王的 3D 预览作为可选的 `Preview` 接入，共用同一份卡面像素。导出直接按目标尺寸重新绘制，默认生成 1626 × 2370 的 PNG。
 
 `@kinyo/yugioh` 导出 `YugiohForm`、`YugiohCard` 和 `createYugiohTemplate`。使用方可传入素材目录或按路径解析素材。示例站点使用原仓库 `source/mold/` 中现有的字体、卡框和图标。卡图由用户上传。鼠标悬停在游戏王卡面上时，站点按需加载 Kinyo Three 来绘制透视倾斜，并用独立遮罩照亮烫金卡名和防伪标志。鼠标移开后恢复平面预览。启用减少动态效果或无法使用 WebGL 2 时，显示静态卡面。PNG 导出始终使用平面画笔。
 
@@ -63,7 +63,7 @@ card.unmount()
 
 ## Node.js
 
-安装 `playwright` 后运行 `npx playwright install chromium`。Node 在无头 Chromium 中渲染同一个 Kinyo 组件，返回 PNG `Buffer`。默认使用 npm 包附带的卡框和字体。需要自己的素材时，可以用 `assetRoot` 指定同结构的目录。使用本地卡图时，给 `render` 传入 `artworkPath`。
+安装 `@kinyo/yugioh` 即可。Node 通过随依赖安装的 `@napi-rs/canvas` 绘制并返回 PNG `Buffer`。默认使用 npm 包附带的卡框和字体。需要自己的素材时，可以用 `assetRoot` 指定同结构的目录。使用本地卡图时，给 `render` 传入 `artworkPath`。
 
 ```js
 import { writeFile } from 'node:fs/promises'
@@ -90,4 +90,4 @@ const png = await render(defaultYugiohData(), { scale: 1 })
 
 ## 像素回归
 
-测试使用旧提交 `56313b1` 的画笔，在同一 Chromium 进程用同一份字体与图片生成旧版和新版。覆盖 12 组卡型、语言和长文本用例，在 1 倍和 2 倍尺寸比较 RGBA。浏览器交互测试覆盖卡名实时更新、链接字段联动、上传卡图、PNG 下载、顶部链接与居中布局，以及悬停反光和离开后的画面恢复。
+测试使用旧提交 `56313b1` 的画笔，在同一 Chromium 进程用同一份字体与图片生成旧版和新版。覆盖 12 组卡型、语言和长文本用例，在 1 倍和 2 倍尺寸比较 RGBA。Node 测试验证原生 Canvas 的输出尺寸、卡图和文字。不同 Canvas 后端的字体栅格化可能有细微差异。浏览器交互测试覆盖卡名实时更新、链接字段联动、上传卡图、PNG 下载、顶部链接与居中布局，以及悬停反光和离开后的画面恢复。
