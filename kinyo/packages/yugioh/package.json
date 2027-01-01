@@ -1,0 +1,19 @@
+{
+  "name": "@kinyo/yugioh",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "ISC",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "peerDependencies": {
+    "@kinyo/ui": "2.0.0-dev.12",
+    "@kinyo/template": "^0.1.0"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "kinyo-template-workspace",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "dev": "vite",
+    "build": "node build.mjs && vite build",
+    "check": "tsc --noEmit",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "@kinyo/template": "*",
+    "@kinyo/yugioh": "*",
+    "@kinyo/ui": "2.0.0-dev.12"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.60.0",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3",
+    "vite": "^7.3.0"
+  }
+}
