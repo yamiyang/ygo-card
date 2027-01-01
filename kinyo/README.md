@@ -50,10 +50,10 @@ const png = await exportTemplate(yugioh, data)
 ## 独立挂载
 
 ```ts
-import { assetDirectory, defaultYugiohData, mountYugioh } from '@kinyo/yugioh'
+import { assetDirectory, mountYugioh } from '@kinyo/yugioh'
 
 const card = mountYugioh(canvas, assetDirectory('/mold'), { scale: 1 })
-const values = defaultYugiohData()
+const values = { name: '星野信使' }
 await card.render(values)
 await card.render({ ...values, name: '新的卡名' })
 card.unmount()
@@ -67,11 +67,11 @@ card.unmount()
 
 ```js
 import { writeFile } from 'node:fs/promises'
-import { createYugiohRenderer, defaultYugiohData } from '@kinyo/yugioh/node'
+import { createYugiohRenderer } from '@kinyo/yugioh/node'
 
 const renderer = await createYugiohRenderer()
 try {
-  const png = await renderer.render(defaultYugiohData(), { scale: 2 })
+  const png = await renderer.render({ name: '星野信使' }, { scale: 2 })
   await writeFile('card.png', png)
 } finally {
   await renderer.close()
@@ -81,9 +81,9 @@ try {
 单张卡可以直接使用 `render`。批量渲染请复用上面的 `renderer`。
 
 ```js
-import { defaultYugiohData, render } from '@kinyo/yugioh/node'
+import { render } from '@kinyo/yugioh/node'
 
-const png = await render(defaultYugiohData(), { scale: 1 })
+const png = await render({ name: '星野信使' }, { scale: 1 })
 ```
 
 原有 `ygo-card` 和 `ygo-card-node` 入口继续提供向后兼容，采用新版组件 API 时使用 `@kinyo/yugioh`。

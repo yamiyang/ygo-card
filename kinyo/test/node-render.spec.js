@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { createCanvas, loadImage } from '@napi-rs/canvas'
-import { createYugiohRenderer, defaultYugiohData } from '@kinyo/yugioh/node'
+import { createYugiohRenderer } from '@kinyo/yugioh/node'
 
 async function decode(png) {
   const image = await loadImage(png)
@@ -21,7 +21,7 @@ test('the Node SDK draws frames, artwork, and card names directly on native Canv
   await writeFile(artworkPath, await artwork.encode('png'))
 
   const renderer = await createYugiohRenderer()
-  const value = { ...defaultYugiohData(), language: 'en', name: 'Star Messenger', hologram: true }
+  const value = { language: 'en', name: 'Star Messenger', hologram: true }
   try {
     const [one, failed, two] = await Promise.allSettled([
       renderer.render(value, { scale: 1, artworkPath }),
@@ -44,5 +44,5 @@ test('the Node SDK draws frames, artwork, and card names directly on native Canv
   } finally {
     await renderer.close()
   }
-  await expect(renderer.render(defaultYugiohData())).rejects.toThrow('closed')
+  await expect(renderer.render({ name: 'Closed' })).rejects.toThrow('closed')
 })

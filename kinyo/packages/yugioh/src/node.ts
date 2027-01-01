@@ -2,10 +2,10 @@ import { realpath, readFile } from 'node:fs/promises'
 import { extname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas'
-import type { YugiohData } from './data.js'
+import { resolveYugiohData, type YugiohInput } from './data.js'
 import { createResourceLoader, paintYugioh, yugiohSize } from './render.js'
 
-export { defaultYugiohData, fromLegacy, type YugiohData, type LegacyOptions } from './data.js'
+export { fromLegacy, type YugiohInput, type YugiohData, type LegacyOptions } from './data.js'
 
 const bundledMold = fileURLToPath(new URL('./mold/', import.meta.url))
 const fontFamilies = new Map<string, string>()
@@ -52,11 +52,11 @@ export async function createYugiohRenderer(options: YugiohRendererOptions = {}) 
   let closed = false
 
   return {
-    render(value: YugiohData, renderOptions: YugiohRenderOptions = {}): Promise<Buffer> {
+    render(value: YugiohInput, renderOptions: YugiohRenderOptions = {}): Promise<Buffer> {
       if (closed) return Promise.reject(new Error('Yu-Gi-Oh renderer is closed'))
       const { scale = 2, artworkPath } = renderOptions
       if (!Number.isFinite(scale) || scale <= 0) return Promise.reject(new RangeError('Invalid output scale'))
-      const snapshot = structuredClone(value)
+      const snapshot = resolveYugiohData(structuredClone(value))
       const task = queue.then(async () => {
         if (artworkPath) snapshot.artwork = await localArtwork(artworkPath)
         const resources = await prepare(snapshot)
@@ -78,7 +78,7 @@ export async function createYugiohRenderer(options: YugiohRendererOptions = {}) 
 }
 
 export async function render(
-  value: YugiohData, options: YugiohRendererOptions & YugiohRenderOptions = {},
+  value: YugiohInput, options: YugiohRendererOptions & YugiohRenderOptions = {},
 ) {
   const renderer = await createYugiohRenderer(options)
   try {

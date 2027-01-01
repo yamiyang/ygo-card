@@ -95,10 +95,10 @@ test('the header stays centered and exposes the Kinyo and GitHub links', async (
 test('the browser mount keeps one Kinyo instance and commits the newest update', async ({ page }) => {
   await page.goto('/')
   const result = await page.evaluate(async () => {
-    const [{ mountYugioh, defaultYugiohData }, { resolveYugiohAsset }] = await Promise.all([
+    const [{ mountYugioh }, { resolveYugiohAsset }] = await Promise.all([
       import('/packages/yugioh/src/index.ts'), import('/site/assets.ts'),
     ])
-    const data = defaultYugiohData()
+    const data = { name: '初始卡名' }
     const canvas = document.createElement('canvas')
     const mount = mountYugioh(canvas, { resolve: resolveYugiohAsset })
     const first = await mount.render(data)

@@ -1,39 +1,6 @@
 # @kinyo/yugioh
 
-Render a Yu-Gi-Oh! card to PNG in Node.js with Kinyo.
-
-## Install
-
-Use Node.js 22. The Node SDK draws with a native Canvas backend.
-
-```sh
-npm install @kinyo/yugioh
-```
-
-## Render one card
-
-Save as `card.mjs` and run `node card.mjs`.
-
-```js
-import { writeFile } from 'node:fs/promises'
-import { defaultYugiohData, render } from '@kinyo/yugioh/node'
-
-const png = await render({
-  ...defaultYugiohData(),
-  name: 'Star Messenger',
-  language: 'en',
-  frame: 'effect',
-  description: 'A traveler who carries messages between the stars.',
-})
-
-await writeFile('card.png', png)
-```
-
-`render()` returns a PNG `Buffer` at 1626 × 2370 by default. Frames and fonts are bundled. To add artwork from disk, pass `{ artworkPath: './artwork.png' }` as the second argument.
-
-## Rendered cards
-
-The original demo gallery covers monster, spell, and trap cards.
+Render Yu-Gi-Oh! cards on a browser canvas or export a PNG from Node.js with Kinyo.
 
 <p>
   <img src="demo/黑魔术少女.jpg" alt="Dark Magician Girl, an Effect Monster" width="16%">
@@ -44,9 +11,98 @@ The original demo gallery covers monster, spell, and trap cards.
   <img src="demo/流天类星龙.jpg" alt="Shooting Quasar Dragon, a Synchro Monster" width="16%">
 </p>
 
+## Install
+
+Use Node.js 22. The Node SDK draws with a native Canvas backend.
+
+```sh
+npm install @kinyo/yugioh
+```
+
+## Define one card
+
+Save this complete input as `card-data.mjs`. Both examples below use the same file.
+
+```js
+export const card = {
+  name: 'Star Messenger',
+  description: 'A traveler who carries messages between the stars.',
+  artwork: '',
+  language: 'en',
+  frame: 'effect',
+  subtype: 'tc',
+  attribute: 'light',
+  race: 'spellcaster',
+  trait: '',
+  extraTrait: '',
+  level: 4,
+  attack: '1600',
+  defense: '1200',
+  pendulum: false,
+  pendulumScale: 0,
+  pendulumEffect: '',
+  arrows: [false, false, false, false, false, false, false, false],
+  setCode: 'KNYO-EN001',
+  password: '00000001',
+  copyright: '',
+  showSetCode: true,
+  showPassword: true,
+  hologram: true,
+  nameColor: '#fbd705',
+  outlineColor: '',
+  outlineWidth: 0,
+  foilImage: '',
+  foilOpacity: 0,
+}
+```
+
+### Browser
+
+Use Vite to serve the page and the bundled card assets:
+
+```sh
+npm install -D vite@7
+mkdir -p public
+cp -R node_modules/@kinyo/yugioh/dist/mold public/
+```
+
+Create `index.html`:
+
+```html
+<!doctype html>
+<meta charset="utf-8">
+<title>Yu-Gi-Oh Card</title>
+<canvas id="card" aria-label="Yu-Gi-Oh card"></canvas>
+<script type="module" src="/browser.mjs"></script>
+```
+
+Create `browser.mjs`, then run `npx vite` and open the address printed in the terminal:
+
+```js
+import { assetDirectory, mountYugioh } from '@kinyo/yugioh'
+import { card } from './card-data.mjs'
+
+const mounted = mountYugioh(document.querySelector('#card'), assetDirectory('/mold'))
+await mounted.render(card)
+```
+
+### Node.js
+
+Save as `render.mjs` and run `node render.mjs`:
+
+```js
+import { writeFile } from 'node:fs/promises'
+import { render } from '@kinyo/yugioh/node'
+import { card } from './card-data.mjs'
+
+await writeFile('card.png', await render(card))
+```
+
+`render()` returns a PNG `Buffer` at 1626 × 2370 by default. Frames and fonts are bundled. To add artwork from disk, pass `{ artworkPath: './artwork.png' }` as the second argument.
+
 ## Card data
 
-All fields below are part of `YugiohData`. Spread `defaultYugiohData()` so you only have to supply the fields you want to change.
+Pass a `YugiohInput` object to render a card. Only `name` is required. The SDK fills in omitted fields.
 
 ### Identity, frame, and artwork
 

@@ -6,7 +6,7 @@ Use `YugiohCard` inside a Kinyo application. For a standalone canvas, `mountYugi
 
 | Prop | Type | Meaning |
 | --- | --- | --- |
-| `value` | `YugiohData` | The complete card data described below. Start with `defaultYugiohData()` and override the fields you need. |
+| `value` | `YugiohInput` | Card input. Pass `name` and any fields you want to override. |
 | `resources` | `PreparedYugioh` | The loaded fonts, frame, icons, and artwork for this value. Get it from `await template.prepare(value)`. Prepare again after a change that selects different assets. |
 | `width` | `number` | Display width in Kinyo logical pixels. |
 | `height` | `number` | Display height in Kinyo logical pixels. The native aspect ratio is 813:1185. |
@@ -14,11 +14,11 @@ Use `YugiohCard` inside a Kinyo application. For a standalone canvas, `mountYugi
 
 ```tsx
 import {
-  assetDirectory, createYugiohTemplate, defaultYugiohData, YugiohCard,
+  assetDirectory, createYugiohTemplate, YugiohCard,
 } from '@kinyo/yugioh'
 
 const template = createYugiohTemplate(assetDirectory('/mold'))
-const value = { ...defaultYugiohData(), name: 'Star Messenger', language: 'en' } as const
+const value = { name: 'Star Messenger', language: 'en' } as const
 const resources = await template.prepare(value)
 
 app.render(<YugiohCard value={value} resources={resources} width={325} height={474} />)

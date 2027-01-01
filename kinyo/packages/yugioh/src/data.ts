@@ -45,15 +45,23 @@ export interface YugiohData {
   foilOpacity: number
 }
 
-export function defaultYugiohData(): YugiohData {
+export type YugiohInput = Pick<YugiohData, 'name'> & Partial<Omit<YugiohData, 'name'>>
+
+export function emptyCard(): YugiohData {
   return {
-    name: '星野信使', description: '在群星之间传递消息的旅人。', artwork: '',
+    name: '', description: '', artwork: '',
     language: 'cn', frame: 'effect', subtype: 'tc', attribute: 'light', race: 'spellcaster',
     trait: '', extraTrait: '', level: 4, attack: '1600', defense: '1200',
     pendulum: false, pendulumScale: 4, pendulumEffect: '', arrows: arrowBits.map(() => false),
     setCode: '', password: '', copyright: '', showSetCode: false, showPassword: false,
     hologram: false, nameColor: '', outlineColor: '', outlineWidth: 0, foilImage: '', foilOpacity: 0,
   }
+}
+
+export function resolveYugiohData(value: YugiohInput): YugiohData {
+  return Object.assign(emptyCard(), Object.fromEntries(
+    Object.entries(value).filter(([, entry]) => entry !== undefined),
+  ))
 }
 
 export function canPendulum(frame: Frame) {
@@ -99,7 +107,7 @@ export interface LegacyOptions {
 
 export function fromLegacy(raw: Record<string, unknown>, options: LegacyOptions = {}): YugiohData {
   const data = transType(typeof raw.type === 'number' ? variation(raw) || raw : raw)
-  const base = defaultYugiohData()
+  const base = emptyCard()
   const frame = data.type === 'spell' || data.type === 'trap' ? data.type
     : (Object.keys(frames) as Frame[]).find(key => frames[key] === data.type2) ?? base.frame
   const text = (value: unknown, fallback = '') =>

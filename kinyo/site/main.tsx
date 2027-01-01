@@ -17,7 +17,10 @@ async function loadEditor() {
     const template = createYugiohTemplate({ resolve: resolveYugiohAsset })
     Editor.value = templateEditor(
       { ...template, Preview: yugiohPreview(template.paint) },
-      { value: { ...template.defaults(), hologram: true, nameColor: goldNameColor } },
+      { value: {
+        ...template.defaults(), name: '星野信使', description: '在群星之间传递消息的旅人。',
+        hologram: true, nameColor: goldNameColor,
+      } },
     )
   } catch {
     error.value = true
