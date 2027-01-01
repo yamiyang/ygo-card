@@ -57,10 +57,6 @@ test('Kinyo edits a card, switches its business form and downloads a PNG', async
   expect(bytes.readUInt32BE(16)).toBe(1626)
   expect(bytes.readUInt32BE(20)).toBe(2370)
 
-  await clickControl(page, '生日贺卡', 'button')
-  await expect.poll(() => hasControl(page, '收件人', 'textbox')).toBe(true)
-  await clickControl(page, '游戏王', 'button')
-  await expect.poll(() => hasControl(page, 'LINK-1', 'text')).toBe(true)
   expect(errors).toEqual([])
 })
 
@@ -71,6 +67,27 @@ test('the compact layout can reach both the preview and the template form', asyn
   await page.mouse.move(185, 650)
   await page.mouse.wheel(0, 1480)
   await expect.poll(() => hasControl(page, '版权文字', 'textbox')).toBe(true)
-  await clickControl(page, '生日贺卡', 'button')
-  await expect.poll(() => hasControl(page, '收件人', 'textbox')).toBe(true)
+})
+
+test('the header stays centered and exposes the Kinyo and GitHub links', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.openedLinks = []
+    window.open = url => { window.openedLinks.push(url); return null }
+  })
+  await page.goto('/')
+  for (const width of [1200, 390, 320]) {
+    await page.setViewportSize({ width, height: 760 })
+    await expect.poll(() => page.evaluate(() => {
+      const items = document.querySelector('canvas').motmotSemantics?.snapshot().items
+      const badge = items?.find(item => item.name === '游戏王' && item.role === 'text')
+      return badge && Math.abs(badge.bounds.x + badge.bounds.width / 2 - innerWidth / 2)
+    })).toBeLessThanOrEqual(1)
+    expect(await hasControl(page, '生日贺卡', 'button')).toBe(false)
+  }
+  await clickControl(page, 'Kinyo 官网', 'link')
+  await clickControl(page, 'GitHub 仓库', 'link')
+  expect(await page.evaluate(() => window.openedLinks)).toEqual([
+    'https://yamiyang.github.io/kinyo/',
+    'https://github.com/yamiyang/ygo-card',
+  ])
 })

@@ -1,50 +1,26 @@
-import { Column, Pressable, Row, Text, View, component, createApp, signal } from '@kinyo/ui'
+import { Button, Column, Pressable, Row, Text, View, component, createApp, signal } from '@kinyo/ui'
 import { editorPalette, editorTheme, templateEditor, type EditorProps } from '@kinyo/template'
 import type { Node } from '@kinyo/ui'
 
-const templates = {
-  yugioh: {
-    label: '游戏王',
-    async load() {
-      const [{ createYugiohTemplate, goldNameColor }, { resolveYugiohAsset }, { yugiohPreview }] = await Promise.all([
-        import('@kinyo/yugioh'), import('./assets'), import('./yugioh-preview'),
-      ])
-      const template = createYugiohTemplate({ resolve: resolveYugiohAsset })
-      return templateEditor(
-        { ...template, Preview: yugiohPreview(template.paint) },
-        { value: { ...template.defaults(), hologram: true, nameColor: goldNameColor } },
-      )
-    },
-  },
-  greeting: {
-    label: '生日贺卡',
-    async load() {
-      const { greeting } = await import('./greeting')
-      return templateEditor(greeting, { value: greeting.defaults() })
-    },
-  },
-}
-
-type TemplateId = keyof typeof templates
+const kinyoUrl = 'https://yamiyang.github.io/kinyo/'
+const repositoryUrl = 'https://github.com/yamiyang/ygo-card'
 const sizes = signal({ width: window.innerWidth, height: window.innerHeight })
-const selected = signal<TemplateId>('yugioh')
 const Editor = signal<((props: EditorProps) => Node) | undefined>(undefined)
-const error = signal('')
-let request = 0
-const loaded = new Map<TemplateId, (props: EditorProps) => Node>()
+const error = signal(false)
 
-async function choose(id: TemplateId) {
-  if (id === selected.value && Editor.value) return
-  const revision = ++request
-  selected.value = id
-  Editor.value = undefined
-  error.value = ''
+async function loadEditor() {
+  error.value = false
   try {
-    const next = loaded.get(id) ?? await templates[id].load()
-    loaded.set(id, next)
-    if (revision === request) Editor.value = next
+    const [{ createYugiohTemplate, goldNameColor }, { resolveYugiohAsset }, { yugiohPreview }] = await Promise.all([
+      import('@kinyo/yugioh'), import('./assets'), import('./yugioh-preview'),
+    ])
+    const template = createYugiohTemplate({ resolve: resolveYugiohAsset })
+    Editor.value = templateEditor(
+      { ...template, Preview: yugiohPreview(template.paint) },
+      { value: { ...template.defaults(), hologram: true, nameColor: goldNameColor } },
+    )
   } catch {
-    if (revision === request) error.value = '无法加载模板，请重试'
+    error.value = true
   }
 }
 
@@ -73,32 +49,37 @@ const Studio = component(() => () => {
     <Column width={width} height={height} alignItems="center" backgroundColor={editorPalette.background}>
       <Row width={content} height={headerHeight} flexShrink={0} alignItems="center"
         justifyContent="space-between" position="relative">
-        <Row gap={narrow ? 7 : 10} alignItems="center">
-          <Wordmark width={32} height={19} />
-          <Text fontSize={narrow ? 23 : 30} fontFamily='Georgia, "Times New Roman", serif'
-            fontStyle="italic" color={editorPalette.text}>Kinyo</Text>
-          {!narrow && <Text color={editorPalette.muted} fontSize={14}>Template</Text>}
+        <Pressable label="Kinyo 官网" theme={editorTheme} height={42} borderRadius={8}
+          semantics={{ role: 'link' }} onClick={() => window.open(kinyoUrl, '_blank', 'noopener,noreferrer')}>
+          <Row height={42} gap={narrow ? 6 : 10} alignItems="center">
+            <Wordmark width={32} height={19} />
+            <Text fontSize={narrow ? 23 : 30} fontFamily='Georgia, "Times New Roman", serif'
+              fontStyle="italic" color={editorPalette.text}>Kinyo</Text>
+            {!narrow && <Text color={editorPalette.muted} fontSize={14}>Template</Text>}
+          </Row>
+        </Pressable>
+        <Row position="absolute" top={(headerHeight - 36) / 2} left={(content - 84) / 2}
+          width={84} height={36} justifyContent="center" alignItems="center" borderRadius={18}
+          backgroundColor={editorPalette.selected}>
+          <Text fontSize={14} fontWeight={650} color={editorPalette.accent}>游戏王</Text>
         </Row>
-        <Row height={44} padding={4} gap={2} alignItems="center" borderRadius={24}
-          backgroundColor={editorPalette.surface} borderWidth={1} borderColor={editorPalette.border}
-          position={narrow ? 'relative' : 'absolute'} top={narrow ? undefined : 17}
-          left={narrow ? undefined : Math.round((content - 190) / 2)}>
-          {(Object.keys(templates) as TemplateId[]).map(id => {
-            const active = selected.value === id
-            return (
-              <Pressable key={id} theme={editorTheme} label={templates[id].label} width={89} height={34}
-                borderRadius={18} alignItems="center" justifyContent="center" onClick={() => choose(id)}
-                backgroundColor={active ? editorPalette.selected : editorPalette.surface}>
-                <Text fontSize={14} fontWeight={650}
-                  color={active ? editorPalette.accent : editorPalette.text}>{templates[id].label}</Text>
-              </Pressable>
-            )
-          })}
-        </Row>
+        <Pressable label="GitHub 仓库" theme={editorTheme} width={narrow ? 76 : 97} height={36}
+          backgroundColor={editorPalette.text} borderRadius={8}
+          semantics={{ role: 'link' }} onClick={() => window.open(repositoryUrl, '_blank', 'noopener,noreferrer')}>
+          <Row height={36} alignItems="center" justifyContent="center" gap={5}>
+            <Text color={editorPalette.surface} fontSize={narrow ? 12 : 14} fontWeight={650}>GitHub</Text>
+            <Text color={editorPalette.surface} fontSize={12}>↗</Text>
+          </Row>
+        </Pressable>
       </Row>
       <View width={content} height={Math.max(0, height - headerHeight - inset)}>
         {Active ? <Active width={content} height={Math.max(0, height - headerHeight - inset)} />
-          : <Text padding={20}>{error.value || '正在加载模板'}</Text>}
+          : error.value
+            ? <Row gap={12} padding={20} alignItems="center">
+                <Text>无法加载游戏王模板</Text>
+                <Button theme={editorTheme} onClick={loadEditor}>重试</Button>
+              </Row>
+            : <Text padding={20}>正在加载模板</Text>}
       </View>
     </Column>
   )
@@ -109,4 +90,4 @@ app.render(<Studio />)
 window.addEventListener('resize', () => {
   sizes.value = { width: window.innerWidth, height: window.innerHeight }
 })
-void choose('yugioh')
+void loadEditor()
