@@ -95,12 +95,15 @@ test('the header stays centered and exposes the Kinyo and GitHub links', async (
 test('the browser mount keeps one Kinyo instance and commits the newest update', async ({ page }) => {
   await page.goto('/')
   const result = await page.evaluate(async () => {
-    const [{ mountYugioh }, { resolveYugiohAsset }] = await Promise.all([
+    const [{ mount: attach, render }, { resolveYugiohAsset }] = await Promise.all([
       import('/packages/yugioh/src/index.ts'), import('/site/assets.ts'),
     ])
     const data = { name: '初始卡名' }
     const canvas = document.createElement('canvas')
-    const mount = mountYugioh(canvas, { resolve: resolveYugiohAsset })
+    const options = { assets: { resolve: resolveYugiohAsset } }
+    const standalone = await render(canvas, data, options)
+    const standalonePixel = standalone.getContext('2d').getImageData(25, 40, 1, 1).data[3]
+    const mount = attach(canvas, options)
     const first = await mount.render(data)
     const initial = canvas.toDataURL()
     const updates = await Promise.all([
@@ -109,13 +112,13 @@ test('the browser mount keeps one Kinyo instance and commits the newest update',
     ])
     const updated = initial !== canvas.toDataURL()
     mount.unmount()
-    const replacement = mountYugioh(canvas, { resolve: resolveYugiohAsset })
+    const replacement = attach(canvas, options)
     try {
       await replacement.render({ ...data, name: '最新的更新' })
-      return { first, updates, updated }
+      return { first, updates, updated, standalonePixel }
     } finally {
       replacement.unmount()
     }
   })
-  expect(result).toEqual({ first: true, updates: [false, true], updated: true })
+  expect(result).toEqual({ first: true, updates: [false, true], updated: true, standalonePixel: 255 })
 })

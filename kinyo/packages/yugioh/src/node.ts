@@ -7,7 +7,7 @@ import { createResourceLoader, paintYugioh, yugiohSize } from './render.js'
 
 export { fromLegacy, type YugiohInput, type YugiohData, type LegacyOptions } from './data.js'
 
-const bundledMold = fileURLToPath(new URL('./mold/', import.meta.url))
+const bundledAssets = fileURLToPath(new URL('./assets/', import.meta.url))
 const fontFamilies = new Map<string, string>()
 const mimeTypes: Readonly<Record<string, string>> = {
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
@@ -31,7 +31,7 @@ async function localArtwork(path: string) {
 
 /** Reuse decoded images and registered fonts across native Canvas renders. */
 export async function createYugiohRenderer(options: YugiohRendererOptions = {}) {
-  const root = await realpath(options.assetRoot ?? bundledMold)
+  const root = await realpath(options.assetRoot ?? bundledAssets)
   const prepare = createResourceLoader({ resolve: path => resolve(root, path) }, {
     loadImage: path => loadImage(path),
     async loadArtwork(url) {

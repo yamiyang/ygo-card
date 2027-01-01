@@ -4,15 +4,18 @@ import { paintYugioh, resourceLoader, yugiohSize, type PreparedYugioh, type Yugi
 import { YugiohForm } from './form.js'
 
 export { fromLegacy, type YugiohInput, type YugiohData, type LegacyOptions, type Frame, type Language } from './data.js'
-export { assetDirectory, goldNameColor, paintReflectionMasks, yugiohSize, type YugiohAssets, type PreparedYugioh } from './render.js'
+export { goldNameColor, paintReflectionMasks, yugiohSize, type YugiohAssets, type PreparedYugioh } from './render.js'
 export { YugiohForm } from './form.js'
 
 export const YugiohCard = rasterView<YugiohInput, PreparedYugioh>(
   yugiohSize, (canvas, value, resources) => paintYugioh(canvas, resolveYugiohData(value), resources),
 )
 
-export function createYugiohTemplate(assets: YugiohAssets) {
-  const prepareResources = resourceLoader(assets)
+export function createYugiohTemplate(assets: string | YugiohAssets = './yugioh-assets') {
+  const resolver = typeof assets === 'string'
+    ? { resolve: (path: string) => `${assets.replace(/\/$/, '')}/${path}` }
+    : assets
+  const prepareResources = resourceLoader(resolver)
   const prepare = (value: YugiohInput) => prepareResources(resolveYugiohData(value))
   const template = defineTemplate<YugiohData, PreparedYugioh>({
     id: 'yugioh', label: '游戏王制卡', version: 1, size: yugiohSize,
@@ -23,7 +26,25 @@ export function createYugiohTemplate(assets: YugiohAssets) {
   return { ...template, prepare, Render: YugiohCard, paint: paintYugioh }
 }
 
-export function mountYugioh(canvas: HTMLCanvasElement, assets: YugiohAssets, options?: { scale?: number }) {
-  const mount = mountTemplate(canvas, createYugiohTemplate(assets), options)
-  return { ...mount, render: (value: YugiohInput) => mount.render(resolveYugiohData(value)) }
+export interface YugiohBrowserOptions {
+  assets?: string | YugiohAssets
+  scale?: number
+}
+
+const defaultTemplate = createYugiohTemplate()
+
+export function mount(canvas: HTMLCanvasElement, options: YugiohBrowserOptions = {}) {
+  const template = options.assets === undefined ? defaultTemplate : createYugiohTemplate(options.assets)
+  const mounted = mountTemplate(canvas, template, { scale: options.scale })
+  return { ...mounted, render: (value: YugiohInput) => mounted.render(resolveYugiohData(value)) }
+}
+
+export async function render(canvas: HTMLCanvasElement, value: YugiohInput, options?: YugiohBrowserOptions) {
+  const mounted = mount(canvas, options)
+  try {
+    await mounted.render(value)
+    return canvas
+  } finally {
+    mounted.unmount()
+  }
 }

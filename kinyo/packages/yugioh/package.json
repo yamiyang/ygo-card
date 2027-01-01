@@ -15,7 +15,7 @@
       "types": "./dist/node.d.ts",
       "import": "./dist/node.js"
     },
-    "./mold/*": "./dist/mold/*"
+    "./assets/*": "./dist/assets/*"
   },
   "peerDependencies": {
     "@kinyo/template": "^0.1.0",

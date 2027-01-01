@@ -36,7 +36,7 @@ const files = new Set([
   'jp.ttf', 'jp_notation.otf', 'link.ttf', 'number.ttf', 'password.ttf', 'race.ttf',
 ])
 const imageDirectories = new Set(['arrow', 'attribute', 'frame', 'holo', 'icon', 'star'])
-cpSync(mold, `${yugiohPackage}/dist/mold`, {
+cpSync(mold, `${yugiohPackage}/dist/assets`, {
   recursive: true,
   filter(source) {
     const [directory, ...path] = relative(mold, source).split(sep)

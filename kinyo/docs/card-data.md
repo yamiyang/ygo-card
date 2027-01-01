@@ -1,6 +1,6 @@
 # YugiohCard parameters
 
-Use `YugiohCard` inside a Kinyo application. For a standalone canvas, `mountYugioh()` prepares resources and mounts the same component. The Node entry point accepts the same card data.
+Use `YugiohCard` inside a Kinyo application. For a standalone canvas, use `render(canvas, card)` once or `mount(canvas)` for repeated updates. The Node entry point accepts the same card data.
 
 ## Component props
 
@@ -14,17 +14,17 @@ Use `YugiohCard` inside a Kinyo application. For a standalone canvas, `mountYugi
 
 ```tsx
 import {
-  assetDirectory, createYugiohTemplate, YugiohCard,
+  createYugiohTemplate, YugiohCard,
 } from '@kinyo/yugioh'
 
-const template = createYugiohTemplate(assetDirectory('/mold'))
+const template = createYugiohTemplate()
 const value = { name: 'Star Messenger', language: 'en' } as const
 const resources = await template.prepare(value)
 
 app.render(<YugiohCard value={value} resources={resources} width={325} height={474} />)
 ```
 
-For the browser example, serve the bundled `node_modules/@kinyo/yugioh/dist/mold/` directory at `/mold`, or use `createYugiohTemplate({ resolve: path => url })` to map the same relative asset paths to your host. `width` and `height` accept any positive display dimensions. Preserve the native aspect ratio to avoid stretching the preview.
+For the browser example, serve the bundled `node_modules/@kinyo/yugioh/dist/assets/` directory at `./yugioh-assets/`, or use `createYugiohTemplate({ resolve: path => url })` to map the same relative asset paths to your host. `width` and `height` accept any positive display dimensions. Preserve the native aspect ratio to avoid stretching the preview.
 
 ## Card data
 

@@ -63,7 +63,7 @@ Use Vite to serve the page and the bundled card assets:
 ```sh
 npm install -D vite@7
 mkdir -p public
-cp -R node_modules/@kinyo/yugioh/dist/mold public/
+cp -R node_modules/@kinyo/yugioh/dist/assets public/yugioh-assets
 ```
 
 Create `index.html`:
@@ -79,12 +79,13 @@ Create `index.html`:
 Create `browser.mjs`, then run `npx vite` and open the address printed in the terminal:
 
 ```js
-import { assetDirectory, mountYugioh } from '@kinyo/yugioh'
+import { render } from '@kinyo/yugioh'
 import { card } from './card-data.mjs'
 
-const mounted = mountYugioh(document.querySelector('#card'), assetDirectory('/mold'))
-await mounted.render(card)
+await render(document.querySelector('#card'), card)
 ```
+
+The browser renderer loads card frames, fonts, and icons from `./yugioh-assets/` by default. If you serve them elsewhere, pass `{ assets: '/your-assets' }` as the third argument.
 
 ### Node.js
 

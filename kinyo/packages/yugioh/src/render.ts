@@ -19,10 +19,6 @@ interface ResourcePlatform<Image> {
   loadFont(url: string, family: string): Promise<string>
 }
 
-export function assetDirectory(root: string): YugiohAssets {
-  return { resolve: path => `${root.replace(/\/$/, '')}/${path}` }
-}
-
 function cached<Key, Value>(cache: Map<Key, Promise<Value>>, key: Key, load: () => Promise<Value>) {
   let task = cache.get(key)
   if (!task) {

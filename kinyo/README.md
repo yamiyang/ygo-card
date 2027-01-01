@@ -28,9 +28,9 @@ npm run dev
 
 ```ts
 import { exportTemplate } from '@kinyo/template'
-import { assetDirectory, createYugiohTemplate, fromLegacy } from '@kinyo/yugioh'
+import { createYugiohTemplate, fromLegacy } from '@kinyo/yugioh'
 
-const yugioh = createYugiohTemplate(assetDirectory('/mold'))
+const yugioh = createYugiohTemplate()
 const data = fromLegacy({
   name: '星野信使',
   type: 'monster',
@@ -50,16 +50,18 @@ const png = await exportTemplate(yugioh, data)
 ## 独立挂载
 
 ```ts
-import { assetDirectory, mountYugioh } from '@kinyo/yugioh'
+import { mount } from '@kinyo/yugioh'
 
-const card = mountYugioh(canvas, assetDirectory('/mold'), { scale: 1 })
+const card = mount(canvas)
 const values = { name: '星野信使' }
 await card.render(values)
 await card.render({ ...values, name: '新的卡名' })
 card.unmount()
 ```
 
-连续更新时，以最后一次调用为准。被后续调用取代的更新返回 `false`。
+只绘制一次可用 `render(canvas, data)`。需要重复更新同一画布时用 `mount(canvas)`。连续更新时，以最后一次调用为准。被后续调用取代的更新返回 `false`。
+
+浏览器默认从页面相对路径 `./yugioh-assets/` 加载卡框、字体和图标。可以通过 `{ assets: '/your-assets' }` 更换素材目录，或传入 `{ assets: { resolve: path => url } }` 自定义每个文件的 URL。
 
 ## Node.js
 
