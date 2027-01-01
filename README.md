@@ -13,18 +13,24 @@ Render Yu-Gi-Oh! cards on a browser canvas or export a PNG from Node.js with Kin
 
 ## Install
 
-Use Node.js 22. The Node SDK draws with a native Canvas backend.
+The Node renderer uses a native Canvas backend and supports Node.js 22.
 
 ```sh
 npm install @kinyo/yugioh
 ```
 
+## Prepare the browser assets
+
+The installed package contains the card frames, fonts, and icons in `node_modules/@kinyo/yugioh/dist/assets/`. Serve that directory's contents as static files, preserving its subdirectories. The renderer looks under `./yugioh-assets/` relative to the page by default. If you serve the files at another URL, pass it as the `assets` option.
+
+Node reads the bundled files directly. No static server is needed for Node rendering.
+
 ## Define one card
 
-Save this complete input as `card-data.mjs`. Both examples below use the same file and also accept [original `ygo-card` inputs with `type` through `type4`](#original-card-type-fields).
+The browser and Node examples below use the same `card` object. They also accept [original `ygo-card` inputs with `type` through `type4`](#original-card-type-fields).
 
 ```js
-export const card = {
+const card = {
   name: 'Star Messenger',
   description: 'A traveler who carries messages between the stars.',
   artwork: '',
@@ -56,47 +62,28 @@ export const card = {
 }
 ```
 
-### Browser
+## Browser
 
-Use Vite to serve the page and the bundled card assets:
-
-```sh
-npm install -D vite@7
-mkdir -p public
-cp -R node_modules/@kinyo/yugioh/dist/assets public/yugioh-assets
-```
-
-Create `index.html`:
-
-```html
-<!doctype html>
-<meta charset="utf-8">
-<title>Yu-Gi-Oh Card</title>
-<canvas id="card" aria-label="Yu-Gi-Oh card"></canvas>
-<script type="module" src="/browser.mjs"></script>
-```
-
-Create `browser.mjs`, then run `npx vite` and open the address printed in the terminal:
+Add a canvas to your page, for example `<canvas id="card"></canvas>`. In the JavaScript your app already loads for that page, import the package through your project's usual npm module setup and pass the canvas and card data:
 
 ```js
 import { render } from '@kinyo/yugioh'
-import { card } from './card-data.mjs'
 
-await render(document.querySelector('#card'), card)
+const canvas = document.querySelector('#card')
+render(canvas, card)
 ```
 
-The browser renderer loads card frames, fonts, and icons from `./yugioh-assets/` by default. If you serve them elsewhere, pass `{ assets: '/your-assets' }` as the third argument.
+If the asset directory is served at a custom URL, call `render(canvas, card, { assets: '/static/card-assets' })`. The returned promise resolves when the card has been drawn.
 
-### Node.js
+## Node.js
 
-Save as `render.mjs` and run `node render.mjs`:
+In your Node application, pass the same `card` data to the Node entry point:
 
 ```js
 import { writeFile } from 'node:fs/promises'
 import { render } from '@kinyo/yugioh/node'
-import { card } from './card-data.mjs'
 
-await writeFile('card.png', await render(card))
+render(card).then(png => writeFile('card.png', png))
 ```
 
 `render()` returns a PNG `Buffer` at 1626 × 2370 by default. Frames and fonts are bundled. To add artwork from disk, pass `{ artworkPath: './artwork.png' }` as the second argument.
