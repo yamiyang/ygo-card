@@ -2,6 +2,8 @@
 
 使用 Kinyo 在浏览器画布上绘制游戏王卡片，也可以在 Node.js 中导出 PNG。
 
+**[在线制卡](https://yamiyang.github.io/ygo-card/)**
+
 ## 安装
 
 ```sh

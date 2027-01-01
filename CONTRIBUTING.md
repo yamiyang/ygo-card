@@ -31,13 +31,13 @@ Linux 缺少浏览器系统依赖时，使用 `npx playwright install --with-dep
 | 命令 | 用途 |
 | --- | --- |
 | `npm run check` | TypeScript 检查 |
-| `npm run build:packages` | 只构建 SDK 及 Node 浏览器运行时 |
+| `npm run build:packages` | 只构建浏览器和 Node SDK |
 | `npm run build` | 构建 SDK 和静态站点 |
 | `npm run preview` | 预览已构建的站点 |
 | `npm test` | 构建 SDK 后运行 Playwright |
 | `npm run verify` | 完整本地验证，与 GitHub Actions 一致 |
 
-站点构建在 `kinyo/dist/`，可以部署到静态主机的子路径。npm 构建产物在各包的 `dist/`。可用 `npm pack --dry-run --workspaces` 检查发包内容。CI 验证代码，不自动发布包。
+站点构建在 `kinyo/dist/`，可以部署到静态主机的子路径。npm 构建产物在各包的 `dist/`。可用 `npm pack --dry-run --workspaces` 检查发包内容。推送到 `master` 后，GitHub Actions 验证通过才会把站点部署到[在线制卡器](https://yamiyang.github.io/ygo-card/)。npm 包单独发布。
 
 ## 像素回归
 

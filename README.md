@@ -2,6 +2,8 @@
 
 Render Yu-Gi-Oh! cards on a browser canvas or export a PNG from Node.js with Kinyo.
 
+**[Open the online card maker](https://yamiyang.github.io/ygo-card/)**
+
 <p>
   <img src="demo/黑魔术少女.jpg" alt="Dark Magician Girl, an Effect Monster" width="16%">
   <img src="demo/黑魔术师.jpg" alt="Dark Magician, a Normal Monster" width="16%">
