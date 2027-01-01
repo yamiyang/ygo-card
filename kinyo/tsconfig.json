@@ -11,7 +11,8 @@
     "paths": {
       "@kinyo/template": ["./packages/template/src/index.tsx"],
       "@kinyo/yugioh": ["./packages/yugioh/src/index.ts"]
-    }
+    },
+    "resolveJsonModule": true
   },
   "include": ["packages/*/src", "site"]
 }

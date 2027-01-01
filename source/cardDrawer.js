@@ -1,7 +1,6 @@
 export default class CardDrawer {
-  constructor(admin, fontAvailable) {
+  constructor(admin) {
     this.admin = admin;
-    this.fontAvailable = fontAvailable;
     this.canvas = this.admin.canvas.getContext("2d");
   }
 
@@ -187,7 +186,6 @@ export default class CardDrawer {
   }
 
   fontMap(key) {
-    if (this.fontAvailable) return this.fontAvailable(key);
     if (typeof global !== "undefined") {
       return true;
     } else {

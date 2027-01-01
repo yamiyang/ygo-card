@@ -1,4 +1,4 @@
-import { transType, variation } from './legacy-source.js'
+import { readLegacyData } from './legacy-data.js'
 
 export const frames = {
   normal: 'tc', effect: 'xg', ritual: 'ys', fusion: 'rh', synchro: 'tt',
@@ -123,23 +123,6 @@ export function selectFrame(data: YugiohData, frame: Frame): YugiohData {
   }
 }
 
-export function toLegacy(data: YugiohData) {
-  const monster = isMonster(data.frame)
-  const legalSubtypes: readonly string[] = data.frame === 'spell' ? spellTypes : trapTypes
-  return {
-    name: data.name,
-    type: monster ? 'monster' : data.frame,
-    type2: monster ? frames[data.frame] : legalSubtypes.includes(data.subtype) ? data.subtype : 'tc',
-    type3: monster ? data.pendulum && canPendulum(data.frame) ? 'lb' : data.trait : '',
-    type4: monster ? data.extraTrait : '',
-    attribute: data.attribute, race: data.race, level: data.level,
-    attack: data.attack, defend: data.defense,
-    link: arrowBits.map((_, index) => Boolean(data.arrows[index])),
-    desc: data.description, lb_desc: data.pendulumEffect, lb_num: data.pendulumScale,
-    cardbag: data.setCode, _id: data.password, copyright: data.copyright,
-  }
-}
-
 export interface LegacyOptions {
   lang?: Language
   holo?: boolean
@@ -149,7 +132,7 @@ export interface LegacyOptions {
 }
 
 export function fromLegacy(raw: Record<string, unknown>, options: LegacyOptions = {}): YugiohData {
-  const data = transType(typeof raw.type === 'number' ? variation(raw) || raw : raw)
+  const data = readLegacyData(raw)
   const base = emptyCard()
   const type2 = data.type2 === 'token' || data.type2 === 'to' ? 'tk' : data.type2
   const frame = data.type === 'spell' || data.type === 'trap' ? data.type

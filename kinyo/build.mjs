@@ -1,12 +1,22 @@
 import { build } from 'esbuild'
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { relative, sep } from 'node:path'
+import { relative, resolve, sep } from 'node:path'
+
+function assertIndependentPainter(result) {
+  const source = resolve('../source') + sep
+  const dependencies = Object.keys(result.metafile.inputs)
+  const legacy = dependencies.filter(path => resolve(path).startsWith(source))
+  if (legacy.length) {
+    throw new Error(`@kinyo/yugioh depends on the legacy SDK: ${legacy.join(', ')}`)
+  }
+}
 
 for (const [name, entry] of [['template', 'index.tsx'], ['yugioh', 'index.ts']]) {
   const directory = `packages/${name}`
   rmSync(`${directory}/dist`, { recursive: true, force: true })
-  await build({
+  const result = await build({
+    metafile: name === 'yugioh',
     entryPoints: [`${directory}/src/${entry}`],
     outfile: `${directory}/dist/index.js`,
     bundle: true,
@@ -14,12 +24,14 @@ for (const [name, entry] of [['template', 'index.tsx'], ['yugioh', 'index.ts']])
     format: 'esm',
     target: 'es2022',
   })
+  if (name === 'yugioh') assertIndependentPainter(result)
   execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '-p', `${directory}/tsconfig.json`], {
     stdio: 'inherit',
   })
 }
 
-await build({
+assertIndependentPainter(await build({
+  metafile: true,
   entryPoints: ['packages/yugioh/src/node.ts'],
   outfile: 'packages/yugioh/dist/node.js',
   bundle: true,
@@ -27,7 +39,7 @@ await build({
   platform: 'node',
   format: 'esm',
   target: 'node22',
-})
+}))
 
 const yugiohPackage = 'packages/yugioh'
 const mold = '../source/mold'

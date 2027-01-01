@@ -49,10 +49,14 @@ test('old and new draw identical RGBA pixels at 1x and 2x', async ({ page }) => 
     const cases = [
       ['effect', 'cn', {}], ['normal', 'cn', { type2: 'tc' }],
       ['fusion', 'cn', { type2: 'rh' }], ['ritual', 'cn', { type2: 'ys' }],
-      ['synchro', 'jp', { type2: 'tt' }], ['xyz', 'cnSimplify', { type2: 'cl' }],
+      ['synchro', 'jp', { type2: 'tt' }],
+      ['gold synchro', 'jp', { type2: 'tt', color: '#fbd705' }], ['xyz', 'cnSimplify', { type2: 'cl' }],
       ['pendulum', 'cn', { type3: 'lb', lb_num: 5, lb_desc: '此卡在灵摆区域存在。' }],
       ['link', 'jpNotation', { type2: 'lj', defend: 0x144 }],
+      ['link with all arrows', 'en', { type2: 'lj', defend: 0x1ef }],
       ['spell', 'cn', { type: 'spell', type2: 'sg' }],
+      ['normal spell', 'en', { type: 'spell', type2: 'tc' }],
+      ['normal fusion pendulum', 'cn', { type2: 'rh', type3: 'lb', type4: 'tc', lb_num: 2, lb_desc: '灵摆效果。' }],
       ['trap', 'cn', { type: 'trap', type2: 'fj' }],
       ['token', 'cn', { type2: 'tk' }],
       ['english', 'en', { name: 'A messenger of the stars traveling beyond the horizon',
@@ -78,7 +82,7 @@ test('old and new draw identical RGBA pixels at 1x and 2x', async ({ page }) => 
         ...options, config, lang, moldPath: 'fixture',
         data: undefined, canvas: document.createElement('canvas'),
       }
-      admin.data = new OldData(transType(raw), admin)
+      admin.data = new OldData(transType(raw), admin, raw.color)
       const dataLang = lang === 'cnSimplify' ? 'cn' : lang === 'jpNotation' ? 'jp' : lang
       admin.lang = dataLang
       const fileList = Object.getOwnPropertyDescriptor(OldFiles.prototype, 'fileList').get.call({ admin })
@@ -98,15 +102,24 @@ test('old and new draw identical RGBA pixels at 1x and 2x', async ({ page }) => 
         const legacy = admin.canvas.getContext('2d').getImageData(0, 0, ...admin.size).data
         const actual = canvas.getContext('2d').getImageData(0, 0, ...admin.size).data
         let differences = 0
+        const bounds = { left: canvas.width, right: 0, top: canvas.height, bottom: 0 }
         for (let i = 0; i < legacy.length; i += 4) {
           if (legacy[i] !== actual[i] || legacy[i + 1] !== actual[i + 1]
-            || legacy[i + 2] !== actual[i + 2] || legacy[i + 3] !== actual[i + 3]) differences++
+            || legacy[i + 2] !== actual[i + 2] || legacy[i + 3] !== actual[i + 3]) {
+            differences++
+            const x = (i / 4) % canvas.width
+            const y = Math.floor(i / 4 / canvas.width)
+            bounds.left = Math.min(bounds.left, x)
+            bounds.right = Math.max(bounds.right, x)
+            bounds.top = Math.min(bounds.top, y)
+            bounds.bottom = Math.max(bounds.bottom, y)
+          }
         }
-        results.push({ name, scale, differences })
+        results.push({ name, scale, differences, ...(differences && { bounds }) })
       }
     }
     return results
   }, { previous: previousDrawer, root: sourceRoute })
   expect(result.filter(row => row.differences)).toEqual([])
-  expect(result).toHaveLength(24)
+  expect(result).toHaveLength(32)
 })
