@@ -57,8 +57,13 @@ cpSync(mold, `${yugiohPackage}/dist/mold`, {
   },
 })
 copyFileSync('../LICENSE', `${yugiohPackage}/dist/LICENSE`)
-const readme = readFileSync('../README.md', 'utf8').replace(
-  /\]\((?!https?:|#)([^)]+)\)/g,
-  (_, path) => `](https://github.com/yamiyang/ygo-card/blob/master/${path})`,
-)
+const readme = readFileSync('../README.md', 'utf8')
+  .replace(
+    /\]\((?!https?:|#)([^)]+)\)/g,
+    (_, path) => `](https://github.com/yamiyang/ygo-card/blob/master/${path})`,
+  )
+  .replace(
+    /(<img src=")(demo\/[^"]+)/g,
+    (_, prefix, path) => `${prefix}https://raw.githubusercontent.com/yamiyang/ygo-card/master/${encodeURI(decodeURI(path))}`,
+  )
 writeFileSync(`${yugiohPackage}/README.md`, readme)

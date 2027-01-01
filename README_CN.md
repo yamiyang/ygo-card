@@ -30,4 +30,4 @@ await writeFile('card.png', png)
 
 `render()` 返回 PNG `Buffer`，默认尺寸为 1626 × 2370，卡框和字体已随包提供。要加载本地卡图，可传入第二个参数 `{ artworkPath: './artwork.png' }`。
 
-[组件参数和可选值](kinyo/docs/card-data.md) · [浏览器挂载和批量渲染](kinyo/README.md) · [English](README.md)
+[卡片数据和可选值](README.md#card-data) · [组件属性](kinyo/docs/card-data.md) · [浏览器挂载和批量渲染](kinyo/README.md) · [English](README.md)
