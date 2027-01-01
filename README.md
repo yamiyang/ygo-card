@@ -25,11 +25,13 @@ The installed package contains the card frames, fonts, and icons in `node_module
 
 Node reads the bundled files directly. No static server is needed for Node rendering.
 
-## Define one card
+## Browser
 
-Use the original Ghost Ogre & Snow Rabbit example in either renderer.
+Add `<canvas id="card"></canvas>` to your page, then run this JavaScript through your project's usual npm module setup. The example uses the card data from the original README.
 
 ```js
+import { render } from '@kinyo/yugioh'
+
 const data = {
   name: 'Ghost Ogre & Snow Rabbit',
   _id: '59438930',
@@ -43,28 +45,34 @@ const data = {
   attack: 0,
   defend: 1800,
 };
-```
-
-## Browser
-
-Add a canvas to your page, for example `<canvas id="card"></canvas>`. In the JavaScript your app already loads for that page, import the package through your project's usual npm module setup and pass the canvas and card data:
-
-```js
-import { render } from '@kinyo/yugioh'
 
 const canvas = document.querySelector('#card')
 render(canvas, data)
 ```
 
-If the asset directory is served at a custom URL, call `render(canvas, data, { assets: '/static/card-assets' })`. The returned promise resolves when the card has been drawn.
+If you serve the card assets at a custom URL, pass `{ assets: '/static/card-assets' }` as the third argument. The promise resolves after the card has been drawn.
 
 ## Node.js
 
-In your Node application, pass the same `data` to the Node entry point:
+Render the same card and write the PNG to disk:
 
 ```js
 import { writeFile } from 'node:fs/promises'
 import { render } from '@kinyo/yugioh/node'
+
+const data = {
+  name: 'Ghost Ogre & Snow Rabbit',
+  _id: '59438930',
+  type: 'monster',
+  type2: 'effect',
+  type3: 'tuner',
+  attribute: 'light',
+  level: 3,
+  race: 'Psychic',
+  desc: 'When a monster on the field activates its effect, or when a Spell/Trap that is already face-up on the field activates its effect (Quick Effect): You can send this card from your hand or field to the GY; destroy that card on the field. You can only use this effect of "Ghost Ogre & Snow Rabbit" once per turn',
+  attack: 0,
+  defend: 1800,
+};
 
 render(data).then(png => writeFile('card.png', png))
 ```
