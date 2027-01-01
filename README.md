@@ -1,34 +1,81 @@
-# ygo-card
+# @kinyo/yugioh
 
-[English](README_EN.md) · [SDK 文档](kinyo/README.md) · [开发指南](CONTRIBUTING.md)
+[简体中文](README_CN.md) · [SDK guide](kinyo/README.md) · [Development](CONTRIBUTING.md)
 
-使用 Kinyo 制作和渲染游戏王卡片。可以打开编辑器边改边看，也可以把卡片组件挂到自己的网页上，或从 Node.js 批量生成 PNG。
+Build and render Yu-Gi-Oh! cards with Kinyo. Use the live editor, mount a card in a web app, or generate PNGs in Node.js.
 
-![游戏王制卡器，左侧显示卡面预览，右侧显示卡片表单](kinyo/docs/editor-preview.png)
+## Rendered cards
 
-## 快速开始
+The original demo gallery covers monster, spell, and trap cards.
 
-使用 Node.js 22，从仓库根目录运行：
+<p>
+  <img src="demo/黑魔术少女.jpg" alt="Dark Magician Girl, an Effect Monster" width="16%">
+  <img src="demo/黑魔术师.jpg" alt="Dark Magician, a Normal Monster" width="16%">
+  <img src="demo/死者苏生.jpg" alt="Monster Reborn, a Spell Card" width="16%">
+  <img src="demo/神圣防护罩%20-反射镜力-.jpg" alt="Mirror Force, a Trap Card" width="16%">
+  <img src="demo/元素英雄%20神·新宇侠.jpg" alt="Elemental HERO Divine Neos, a Fusion Monster" width="16%">
+  <img src="demo/流天类星龙.jpg" alt="Shooting Quasar Dragon, a Synchro Monster" width="16%">
+</p>
+
+## Quick start
+
+Use Node.js 22. From the repository root:
 
 ```sh
 npm ci --prefix kinyo
 npm run dev --prefix kinyo
 ```
 
-打开终端显示的地址。选好卡框后，表单会按卡型显示守备力、链接箭头或灵摆字段。预览支持上传卡图和鼠标倾斜，烫金卡名和防伪标志会随角度反光。导出的 PNG 默认是 1626 × 2370。
+Open the URL printed in the terminal. The form changes with the frame type. The editor supports artwork uploads, pointer-driven tilt, and reflections on gold lettering and the hologram. PNG exports default to 1626 × 2370. [See the editor screenshot](kinyo/docs/editor-preview.png).
 
-## 接入自己的项目
+## SDK
 
-| 用途 | API |
+| Use case | API |
 | --- | --- |
-| 在网页中独立挂载卡片 | `mountYugioh(canvas, assets)` |
-| 在 Node.js 生成一张 PNG | `render(data, { assetRoot })` |
-| 在 Node.js 批量制卡 | `createYugiohRenderer({ assetRoot })` |
-| 在 Kinyo 应用中组合卡面和表单 | `YugiohCard` 和 `YugiohForm` |
+| Mount a card on a browser canvas | `mountYugioh(canvas, assets)` |
+| Render a single PNG in Node.js | `render(data, { assetRoot })` |
+| Render several cards in Node.js | `createYugiohRenderer({ assetRoot })` |
+| Compose a card and form in Kinyo | `YugiohCard` and `YugiohForm` |
 
-新版由 `@kinyo/template` 提供模板协议、挂载和编辑器，由 `@kinyo/yugioh` 提供游戏王数据、表单和卡面组件。两包目前可从源码构建。浏览器和 Node.js 共享同一个 Kinyo 卡面组件。查看[完整示例、素材配置和发布目录](kinyo/README.md)。
+`@kinyo/template` provides the template contract, mounting, and editor. `@kinyo/yugioh` contains the card data, form, and artwork renderer. Both packages can be built from this repository. Node.js renders the same Kinyo card component in headless Chromium. See the [SDK guide](kinyo/README.md) for examples and asset setup.
 
-## 验证改动
+### Render several cards in Node.js
+
+Build the SDK and install Chromium from `kinyo/`:
+
+```sh
+npm run build:packages
+npx playwright install chromium
+```
+
+Run this example from `kinyo/` to write two PNGs using one renderer:
+
+```js
+import { writeFile } from 'node:fs/promises'
+import { createYugiohRenderer, defaultYugiohData } from '@kinyo/yugioh/node'
+
+const renderer = await createYugiohRenderer({ assetRoot: '../source/mold' })
+const examples = [
+  { file: 'monster.png', name: 'Star Messenger', frame: 'effect' },
+  { file: 'spell.png', name: 'Starlit Passage', frame: 'spell' },
+]
+
+try {
+  for (const { file, ...card } of examples) {
+    const png = await renderer.render({
+      ...defaultYugiohData(),
+      ...card,
+      language: 'en',
+      description: 'Look toward the furthest star.',
+    })
+    await writeFile(file, png)
+  }
+} finally {
+  await renderer.close()
+}
+```
+
+## Verification
 
 ```sh
 cd kinyo
@@ -36,6 +83,6 @@ npx playwright install chromium
 npm run verify
 ```
 
-验证流程包括 TypeScript、生产构建、浏览器交互、Node PNG 渲染和像素回归。固定环境下，使用旧版画笔对 12 组用例分别生成 1×、2× 基准图，并逐像素比较 RGBA。
+The suite checks types, production builds, browser interactions, Node rendering, and pixel parity with the original painter. It compares 12 card fixtures at both 1× and 2× in the same rendering environment.
 
-原有 `ygo-card`、`ygo-card-node` 和 YDK、数据库、卡组 PDF 接口仍可使用。[旧版快速开始](LEGACY.md) · [旧版 API 文档](DOC.md)
+The original `ygo-card` and `ygo-card-node` entry points remain available. See the [legacy quick start](LEGACY.md) and [legacy API reference](DOC.md) for the original SDK and its YDK, database, and deck PDF helpers.
