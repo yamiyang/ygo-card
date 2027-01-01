@@ -1,4 +1,6 @@
-# Kinyo Template
+# Kinyo Template SDK
+
+[项目首页](../README.md) · [开发指南](../CONTRIBUTING.md)
 
 这个工作区包含通用模板编辑器和游戏王制卡模板。原仓库根目录仍可构建旧版 `ygo-card`。
 
@@ -9,13 +11,9 @@
 ```sh
 npm ci
 npm run dev
-npm run check
-npm run build
-npx playwright install chromium
-npm test
 ```
 
-`npm run build` 生成两个 npm 包的构建产物，并将站点构建到 `dist/`。
+`npm run build:packages` 构建两个 SDK。`npm run build` 同时生成静态站点 `dist/`。运行 `npx playwright install chromium` 后，可用 `npm run verify` 验证类型、构建和浏览器回归。
 
 ## 模板接口
 
@@ -80,7 +78,15 @@ try {
 }
 ```
 
-批量渲染可复用同一个 `renderer`。单张卡也可以用 `render(data, { assetRoot, scale })`。原有 `ygo-card` 和 `ygo-card-node` 入口继续提供向后兼容，采用新版组件 API 时使用 `@kinyo/yugioh`。
+单张卡可以直接使用 `render`。批量渲染请复用上面的 `renderer`。
+
+```js
+import { defaultYugiohData, render } from '@kinyo/yugioh/node'
+
+const png = await render(defaultYugiohData(), { assetRoot: '../source/mold', scale: 1 })
+```
+
+原有 `ygo-card` 和 `ygo-card-node` 入口继续提供向后兼容，采用新版组件 API 时使用 `@kinyo/yugioh`。
 
 ## 像素回归
 

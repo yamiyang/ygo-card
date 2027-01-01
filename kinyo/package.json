@@ -7,9 +7,13 @@
   ],
   "scripts": {
     "dev": "vite",
-    "build": "node build.mjs && vite build",
+    "preview": "vite preview",
     "check": "tsc --noEmit",
-    "test": "node build.mjs && playwright test"
+    "build:packages": "node build.mjs",
+    "build": "npm run build:packages && vite build",
+    "test:browser": "playwright test",
+    "test": "npm run build:packages && npm run test:browser",
+    "verify": "npm run check && npm run build && npm run test:browser"
   },
   "dependencies": {
     "@kinyo/template": "*",
