@@ -4,7 +4,11 @@
 
 ## 安装
 
-首版 npm 包尚未发布。当前请用 Node.js 22，按[英文安装说明](README.md#install)从源码构建并安装两个包。
+```sh
+npm install @kinyo/yugioh
+```
+
+Node 渲染使用原生 Canvas，支持 Node.js 22。
 
 ## 准备素材
 

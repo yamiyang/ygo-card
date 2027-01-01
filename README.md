@@ -13,15 +13,11 @@ Render Yu-Gi-Oh! cards on a browser canvas or export a PNG from Node.js with Kin
 
 ## Install
 
-The first npm release is pending. The public registry does not yet serve `@kinyo/yugioh` or its peer `@kinyo/template`.
-
-To run the examples now, use Node.js 22 and install both packages from source. Run these commands in your project directory:
-
 ```sh
-git clone https://github.com/yamiyang/ygo-card.git
-(cd ygo-card/kinyo && npm ci && npm run build:packages && npm pack --workspaces)
-npm install ./ygo-card/kinyo/kinyo-template-0.1.0.tgz ./ygo-card/kinyo/kinyo-yugioh-0.1.0.tgz
+npm install @kinyo/yugioh
 ```
+
+The Node renderer uses a native Canvas backend and supports Node.js 22.
 
 ## Prepare the browser assets
 
