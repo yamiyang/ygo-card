@@ -1,0 +1,32 @@
+{
+  "name": "kinyo-template-workspace",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "preview": "vite preview",
+    "check": "tsc --noEmit",
+    "build:packages": "node build.mjs",
+    "build": "npm run build:packages && vite build",
+    "test:browser": "playwright test",
+    "test": "npm run build:packages && npm run test:browser",
+    "verify": "npm run check && npm run build && npm run test:browser"
+  },
+  "dependencies": {
+    "@kinyo/template": "*",
+    "@kinyo/ui": "2.0.0-dev.12",
+    "@kinyo/yugioh": "*",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.60.0",
+    "@types/node": "^22.20.8",
+    "@types/three": "0.188.0",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3",
+    "vite": "^7.3.0"
+  }
+}

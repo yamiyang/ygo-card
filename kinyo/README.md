@@ -1,0 +1,93 @@
+# Kinyo Template SDK
+
+[项目首页](../README.md) · [开发指南](../CONTRIBUTING.md)
+
+这个工作区包含通用模板编辑器和游戏王制卡模板。原仓库根目录仍可构建旧版 `ygo-card`。
+
+## 运行
+
+在 `kinyo/` 目录使用 Node.js 22。
+
+```sh
+npm ci
+npm run dev
+```
+
+`npm run build:packages` 构建两个 SDK。`npm run build` 同时生成静态站点 `dist/`。运行 `npx playwright install chromium` 后，可用 `npm run verify` 验证类型、构建和浏览器回归。
+
+## 模板接口
+
+`@kinyo/template` 提供 `defineTemplate`、`templateEditor`、`mountTemplate`、`renderTemplate` 和 `exportTemplate`。一个模板定义作品数据的默认值、原始尺寸和版本，并实现两个 Kinyo 组件。
+
+- `Form` 接收 `value` 和 `onChange`。它负责控件、条件显示和需要一起更新的字段。
+- `Render` 接收同一个 `value` 和已经加载好的 `resources`。它负责卡面预览。
+
+`prepare` 加载绘制依赖的资源。浏览器挂载、PNG 导出和 Node 渲染共用模板的 `Render` 组件。游戏王的 3D 预览作为可选的 `Preview` 接入，共用同一份卡面像素。导出直接按目标尺寸重新绘制，默认生成 1626 × 2370 的 PNG。
+
+`@kinyo/yugioh` 导出 `YugiohForm`、`YugiohCard` 和 `createYugiohTemplate`。使用方可传入素材目录或按路径解析素材。示例站点使用原仓库 `source/mold/` 中现有的字体、卡框和图标。卡图由用户上传。鼠标悬停在游戏王卡面上时，站点按需加载 Kinyo Three 来绘制透视倾斜，并用独立遮罩照亮烫金卡名和防伪标志。鼠标移开后恢复平面预览。启用减少动态效果或无法使用 WebGL 2 时，显示静态卡面。PNG 导出始终使用平面画笔。
+
+```ts
+import { exportTemplate } from '@kinyo/template'
+import { assetDirectory, createYugiohTemplate, fromLegacy } from '@kinyo/yugioh'
+
+const yugioh = createYugiohTemplate(assetDirectory('/mold'))
+const data = fromLegacy({
+  name: '星野信使',
+  type: 'monster',
+  type2: 'effect',
+  attribute: 'light',
+  race: 'spellcaster',
+  level: 4,
+  attack: 1600,
+  defend: 1200,
+  desc: '在群星之间传递消息的旅人。',
+})
+const png = await exportTemplate(yugioh, data)
+```
+
+站点刷新后会重新初始化作品数据。卡图上传沿用旧画笔的图片缩放规则，目前没有独立裁剪界面。旧 SDK 的数据库、YDK 和卡组 PDF 入口仍在原包。
+
+## 独立挂载
+
+```ts
+import { assetDirectory, defaultYugiohData, mountYugioh } from '@kinyo/yugioh'
+
+const card = mountYugioh(canvas, assetDirectory('/mold'), { scale: 1 })
+const values = defaultYugiohData()
+await card.render(values)
+await card.render({ ...values, name: '新的卡名' })
+card.unmount()
+```
+
+连续更新时，以最后一次调用为准。被后续调用取代的更新返回 `false`。
+
+## Node.js
+
+安装 `playwright` 后运行 `npx playwright install chromium`。Node 在无头 Chromium 中渲染同一个 Kinyo 组件，返回 PNG `Buffer`。素材目录指向旧仓库的 `source/mold` 或部署时提供的同结构目录。使用本地卡图时，给 `render` 传入 `artworkPath`。
+
+```js
+import { writeFile } from 'node:fs/promises'
+import { createYugiohRenderer, defaultYugiohData } from '@kinyo/yugioh/node'
+
+const renderer = await createYugiohRenderer({ assetRoot: '../source/mold' })
+try {
+  const png = await renderer.render(defaultYugiohData(), { scale: 2 })
+  await writeFile('card.png', png)
+} finally {
+  await renderer.close()
+}
+```
+
+单张卡可以直接使用 `render`。批量渲染请复用上面的 `renderer`。
+
+```js
+import { defaultYugiohData, render } from '@kinyo/yugioh/node'
+
+const png = await render(defaultYugiohData(), { assetRoot: '../source/mold', scale: 1 })
+```
+
+原有 `ygo-card` 和 `ygo-card-node` 入口继续提供向后兼容，采用新版组件 API 时使用 `@kinyo/yugioh`。
+
+## 像素回归
+
+测试使用旧提交 `56313b1` 的画笔，在同一 Chromium 进程用同一份字体与图片生成旧版和新版。覆盖 12 组卡型、语言和长文本用例，在 1 倍和 2 倍尺寸比较 RGBA。浏览器交互测试覆盖卡名实时更新、链接字段联动、上传卡图、PNG 下载、顶部链接与居中布局，以及悬停反光和离开后的画面恢复。

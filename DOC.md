@@ -1,4 +1,6 @@
-# ygo-card 文档
+# 旧版 ygo-card API
+
+Kinyo 版请查看[项目首页](README.md)和 [SDK 文档](kinyo/README.md)。
 
 <a href="https://www.npmjs.com/package/ygo-card">
   <img src="https://img.shields.io/npm/v/ygo-card"/>

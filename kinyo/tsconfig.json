@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "jsxImportSource": "@kinyo/ui",
+    "strict": true,
+    "skipLibCheck": true,
+    "paths": {
+      "@kinyo/template": ["./packages/template/src/index.tsx"],
+      "@kinyo/yugioh": ["./packages/yugioh/src/index.ts"]
+    }
+  },
+  "include": ["packages/*/src", "site"]
+}

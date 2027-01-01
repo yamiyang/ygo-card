@@ -1,2 +1,6 @@
 node_modules/
 .DS_Store
+/kinyo/dist/
+/kinyo/packages/*/dist/
+/kinyo/test-results/
+/kinyo/playwright-report/
